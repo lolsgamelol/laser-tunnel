@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LASER TUNNEL — MR Pull-up Bar Fitness</title>
+<style>
+  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#0b1a26,#04060b);color:#dff;font-family:system-ui,sans-serif;overflow:hidden}
+  #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;z-index:5}
+  h1{margin:0;font-size:clamp(32px,7vw,66px);letter-spacing:.14em;color:#3ff;text-shadow:0 0 24px #0ff}
+  h2{margin:0;font-size:16px;letter-spacing:.3em;color:#f4a}
+  button{font:700 20px system-ui;padding:16px 28px;border-radius:12px;border:2px solid #3ff;background:#0a1a22;color:#3ff;cursor:pointer}
+  button.alt{border-color:#789;color:#9ab}
+  button:disabled{opacity:.4;cursor:default}
+  p{max-width:640px;color:#9bb;line-height:1.5;margin:0}
+  .warn{color:#fb7;font-size:14px}
+  .keys{font-size:14px;color:#7a9}
+  b{color:#dff}
+</style>
+</head>
+<body>
+<div id="ui">
+  <h2>MIXED REALITY FITNESS</h2>
+  <h1>LASER TUNNEL</h1>
+  <p>You see your real room, floor and pull-up bar. <b style="color:#7ff">Cyan</b> lasers hit your <b>head</b>: duck.
+     <b style="color:#f7b">Pink</b> lasers hit your <b>foot</b>: jump or hang.
+     <b style="color:#f84">Orange</b> floor grids last for seconds: hang from the bar with your feet off the ground.
+     <b style="color:#97f">Purple</b> grids: hold the squat.</p>
+  <p><b>You need both controllers.</b> One goes on your <b>ankle</b> (it is your foot hurtbox). The other stays in your hand: it marks your bar and tracks your grip.</p>
+  <button id="btnMR" disabled>ENTER MIXED REALITY</button>
+  <div id="mrNote" class="keys"></div>
+  <button id="btnDesk" class="alt">Desktop test mode</button>
+  <div class="keys">Desktop keys: <b>Space</b> jump · hold <b>C</b>/<b>↓</b> crouch · hold <b>H</b>/<b>↑</b> hang · <b>R</b> restart</div>
+  <p class="warn">Clear the space, put something soft under the bar, and only hang from a bar rated for your weight. Strap the ankle controller on firmly. Stop if anything hurts.</p>
+  <div class="keys">Optional music: put <b>laser-tunnel-music.mp3</b> next to this file and it plays instead of the built-in synth.</div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ------------------------------------------------------------------ setup */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x000000, 0);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 60);
+scene.add(camera);
+const world = new THREE.Group();   // origin on the real floor under the bar; local -z = down the tunnel
+scene.add(world);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ------------------------------------------------------------------ state */
+const S = {
+  mode: null,            // 'xr' | 'desk'
+  phase: 'idle',         // scan | pickFoot | stand | barA | barB | facing | countdown | play | over
+  floorY: 0, standH: 1.7, footRestH: 0.1, footHand: null,
+  barA: null, barB: null,
+  planeSupport: false, planeCount: 0, planeShown: -1,
+  t: 0, level: 1, speed: 3, hp: 100, score: 0, combo: 0, invuln: 0,
+  jumps: 0, ducks: 0, hangs: 0, hangTime: 0, hits: 0,
+  spawnTimer: 2, lastLen: 0.3, lastType: null, lastWasHold: false,
+  countdown: 3, cdShown: -1, overT: 0, evt: '', evtT: 0, hudT: 0, needMsg: false, hitFlashT: 0
+};
+const P = {
+  head: new THREE.Vector3(), headL: new THREE.Vector3(),
+  foot: null, footL: new THREE.Vector3(), footOK: false, footLift: 0,
+  hand: null, handOK: false,
+  ctrl: {}, trigPrev: {},
+  hang: false, deskHang: false,
+  airT: 0, crouchT: 0, hangT: 0, clearG: false, crouchG: false, hangG: false
+};
+const highY = () => S.standH * 0.83;
+const LOW_Y = 0.18;
+const FOOT_CLEAR = 0.22;     // foot must rise this far above its resting height to clear a low laser
+const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3(), tmpD = new THREE.Vector3();
+
+/* ------------------------------------------------------------------ panels & labels */
+function makePanel(w, h, pw, ph) {
+  const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  return { mesh, c, ctx, tex, pw, ph };
+}
+function box(ctx, x, y, w, h, r, fill, stroke) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 6; ctx.stroke(); }
+}
+const msg = makePanel(1.7, 1.0, 1024, 600);
+msg.mesh.visible = false; scene.add(msg.mesh);
+function drawMsg(title, lines, col = '#33ffff') {
+  const { ctx, pw, ph } = msg;
+  ctx.clearRect(0, 0, pw, ph);
+  box(ctx, 10, 10, pw - 20, ph - 20, 36, 'rgba(4,10,18,.8)', col);
+  ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.font = '700 70px system-ui';
+  ctx.fillText(title, pw / 2, 115);
+  ctx.fillStyle = '#dff'; ctx.font = '500 38px system-ui';
+  lines.forEach((l, i) => ctx.fillText(l, pw / 2, 205 + i * 58));
+  msg.tex.needsUpdate = true;
+}
+function camHead(out) {
+  if (S.mode === 'xr') renderer.xr.getCamera().getWorldPosition(out); else camera.getWorldPosition(out);
+  return out;
+}
+function placeFront(obj, dist, dy = 0) {
+  camera.getWorldDirection(tmpA); tmpA.y = 0;
+  if (tmpA.lengthSq() < 1e-4) tmpA.set(0, 0, -1);
+  tmpA.normalize(); camHead(tmpB);
+  obj.position.set(tmpB.x + tmpA.x * dist, tmpB.y + dy, tmpB.z + tmpA.z * dist);
+  obj.lookAt(tmpB.x, obj.position.y, tmpB.z);
+}
+function showMsg(title, lines, col) { drawMsg(title, lines, col); placeFront(msg.mesh, 1.8, -0.05); msg.mesh.visible = true; }
+function hideMsg() { msg.mesh.visible = false; }
+
+const labelCache = {};
+function labelSprite(text, color) {
+  const key = text + color;
+  if (!labelCache[key]) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    const x = c.getContext('2d');
+    x.textAlign = 'center'; x.font = '800 64px system-ui';
+    x.lineWidth = 10; x.strokeStyle = 'rgba(0,0,0,.65)'; x.strokeText(text, 256, 84);
+    x.fillStyle = color; x.fillText(text, 256, 84);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    labelCache[key] = t;
+  }
+  const m = new THREE.SpriteMaterial({ map: labelCache[key], transparent: true, depthWrite: false });
+  m.userData.base = 1;
+  const s = new THREE.Sprite(m); s.scale.set(1.8, 0.45, 1);
+  return s;
+}
+
+/* ------------------------------------------------------------------ HUD */
+const hud = makePanel(3.4, 1.0, 1024, 300);
+world.add(hud.mesh); hud.mesh.visible = false;
+function drawHUD() {
+  const { ctx, pw, ph } = hud;
+  ctx.clearRect(0, 0, pw, ph);
+  box(ctx, 6, 6, pw - 12, ph - 12, 30, 'rgba(4,10,18,.62)', '#1bb');
+  ctx.textAlign = 'left'; ctx.fillStyle = '#9bb'; ctx.font = '600 28px system-ui';
+  ctx.fillText('SCORE', 40, 56); ctx.fillText('LEVEL', 700, 56); ctx.fillText('HANG TIME', 700, 160);
+  ctx.fillStyle = '#fff'; ctx.font = '800 80px system-ui';
+  ctx.fillText(String(S.score), 40, 140);
+  ctx.font = '800 56px system-ui'; ctx.fillText(String(S.level), 700, 112);
+  ctx.fillText(S.hangTime.toFixed(1) + 's', 700, 216);
+  ctx.fillStyle = '#fc4'; ctx.font = '700 44px system-ui';
+  ctx.fillText(S.combo > 1 ? 'COMBO x' + S.combo : '', 40, 200);
+  box(ctx, 40, 228, 560, 34, 17, 'rgba(255,255,255,.12)');
+  box(ctx, 40, 228, Math.max(0, 560 * S.hp / 100), 34, 17, S.hp > 40 ? '#3f9' : '#f45');
+  ctx.font = '700 26px system-ui'; ctx.textAlign = 'right';
+  ctx.fillStyle = P.footOK ? '#3f9' : '#f45'; ctx.fillText(P.footOK ? 'FOOT TRACKED' : 'FOOT LOST', 990, 280);
+  ctx.textAlign = 'left';
+  if (S.evtT > 0) {
+    ctx.textAlign = 'center'; ctx.fillStyle = S.evt.startsWith('HIT') ? '#f45' : '#3ff';
+    ctx.font = '800 54px system-ui'; ctx.fillText(S.evt, 400, 140);
+  }
+  hud.tex.needsUpdate = true;
+}
+
+/* ------------------------------------------------------------------ tunnel (thin neon frames: the real room stays visible) */
+const rings = [];
+const TW = 3.2, TH = 2.9, TT = 0.035, RING_N = 10, RING_GAP = 3;
+for (let i = 0; i < RING_N; i++) {
+  const m = new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: 0, depthWrite: false });
+  const g = new THREE.Group();
+  const post = new THREE.BoxGeometry(TT, TH, TT), bar = new THREE.BoxGeometry(TW, TT, TT);
+  const l = new THREE.Mesh(post, m); l.position.set(-TW / 2, TH / 2, 0);
+  const r = new THREE.Mesh(post, m); r.position.set(TW / 2, TH / 2, 0);
+  const t = new THREE.Mesh(bar, m);  t.position.set(0, TH, 0);
+  const b = new THREE.Mesh(bar, m);  b.position.set(0, 0.02, 0);
+  g.add(l, r, t, b); g.position.z = -i * RING_GAP; g.userData.m = m;
+  world.add(g); rings.push(g);
+}
+const edgeMat = new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: 0.35, depthWrite: false });
+for (const sx of [-1, 1]) {
+  const e = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 30), edgeMat);
+  e.position.set(sx * TW / 2, 0.01, -14); world.add(e);
+}
+const floorStrip = new THREE.Mesh(new THREE.PlaneGeometry(TW, 30).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: 0.05, depthWrite: false }));
+floorStrip.position.set(0, 0.004, -14); world.add(floorStrip);
+function scrollRings(dt, sp) {
+  for (const g of rings) {
+    g.position.z += sp * dt;
+    if (g.position.z > RING_GAP) g.position.z -= RING_N * RING_GAP;
+    const z = g.position.z;
+    g.userData.m.opacity = Math.max(0, Math.min(1, (z + 26) / 10)) * (z > 0 ? Math.max(0, 1 - z / RING_GAP) : 1) * 0.8;
+  }
+}
+
+/* ------------------------------------------------------------------ tracked-body visuals: foot hurtbox + bar highlight + scanned planes */
+const footMarker = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10),
+  new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: 0.45, depthWrite: false }));
+footMarker.visible = false; scene.add(footMarker);
+
+const barGroup = new THREE.Group(); barGroup.visible = false; scene.add(barGroup);
+function buildBar(A, B) {
+  while (barGroup.children.length) { const c = barGroup.children.pop(); c.geometry.dispose(); c.material.dispose(); }
+  const len = A.distanceTo(B) + 0.3;
+  const dir = tmpA.copy(B).sub(A).normalize().clone();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const mid = A.clone().add(B).multiplyScalar(0.5);
+  for (const [r, op] of [[0.03, 0.6], [0.09, 0.14]]) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 14),
+      new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: op, depthWrite: false }));
+    m.position.copy(mid); m.quaternion.copy(q); barGroup.add(m);
+  }
+  barGroup.visible = true;
+}
+function distPointSeg(p, a, b) {
+  const ab = tmpC.subVectors(b, a), ap = tmpD.subVectors(p, a);
+  const t = Math.max(0, Math.min(1, ap.dot(ab) / Math.max(1e-6, ab.lengthSq())));
+  return tmpA.copy(a).addScaledVector(ab, t).distanceTo(p);
+}
+
+const planeMeshes = new Map();
+function planeColor(label, orient) {
+  if (label === 'floor' || (!label && orient === 'horizontal')) return [0x22ffcc, 0.10];
+  if (label && label.indexOf('wall') >= 0) return [0xff44aa, 0.06];
+  if (label === 'ceiling') return [0xaa88ff, 0.04];
+  return [0x88aacc, 0.06];
+}
+function buildPlaneMesh(pl) {
+  const pts = pl.polygon, n = pts.length;
+  const pos = new Float32Array((n + 1) * 3); let cx = 0, cz = 0;
+  pts.forEach((p, i) => { pos[i * 3] = p.x; pos[i * 3 + 1] = 0; pos[i * 3 + 2] = p.z; cx += p.x; cz += p.z; });
+  pos[n * 3] = cx / n; pos[n * 3 + 1] = 0; pos[n * 3 + 2] = cz / n;
+  const idx = []; for (let i = 0; i < n; i++) idx.push(n, i, (i + 1) % n);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+  const [col, op] = planeColor(pl.semanticLabel, pl.orientation);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false }));
+  const lg = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos.slice(0, n * 3), 3));
+  m.add(new THREE.LineLoop(lg, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.7 })));
+  m.matrixAutoUpdate = false; m.userData.t = pl.lastChangedTime;
+  return m;
+}
+function updatePlanes(frame) {
+  const set = frame.detectedPlanes;
+  if (!set) return;
+  S.planeSupport = true; S.planeCount = set.size;
+  const ref = renderer.xr.getReferenceSpace();
+  for (const [pl, m] of planeMeshes) if (!set.has(pl)) { scene.remove(m); m.geometry.dispose(); planeMeshes.delete(pl); }
+  let floorBest = null;
+  for (const pl of set) {
+    let m = planeMeshes.get(pl);
+    if (!m || m.userData.t !== pl.lastChangedTime) {
+      if (m) { scene.remove(m); m.geometry.dispose(); }
+      m = buildPlaneMesh(pl); planeMeshes.set(pl, m); scene.add(m);
+    }
+    const pose = frame.getPose(pl.planeSpace, ref);
+    if (!pose) continue;
+    m.matrix.fromArray(pose.transform.matrix); m.matrixWorldNeedsUpdate = true;
+    const y = pose.transform.position.y;
+    const isFloor = pl.semanticLabel === 'floor' || (!pl.semanticLabel && pl.orientation === 'horizontal' && Math.abs(y) < 0.25);
+    if (isFloor && (floorBest === null || y < floorBest)) floorBest = y;
+  }
+  if (floorBest !== null && S.phase !== 'play' && S.phase !== 'countdown') S.floorY = floorBest;
+}
+function setPlanesFaint(on) { for (const m of planeMeshes.values()) m.visible = on; }
+
+/* ------------------------------------------------------------------ lasers */
+const lasers = [];
+const COL = { L: 0xff3ca0, H: 0x22e6ff, LH: 0xff5a1f, HH: 0x8a6cff };
+const TXT = { L: '▲ JUMP or HANG', H: '▼ DUCK', LH: 'HANG ON!', HH: 'SQUAT & HOLD' };
+const TXTCOL = { L: '#ff7cc0', H: '#7ff', LH: '#ffa070', HH: '#c4b4ff' };
+const gCore = new THREE.BoxGeometry(3.0, 0.05, 0.05);
+const gHalo = new THREE.BoxGeometry(3.0, 0.2, 0.2);
+const gEm = new THREE.BoxGeometry(0.16, 0.3, 0.16);
+
+function spawn(type) {
+  const hold = type === 'LH' || type === 'HH';
+  const dur = Math.min(2.8, 1.2 + 0.2 * S.level);
+  const len = hold ? S.speed * dur : 0.3;
+  const y = (type === 'L' || type === 'LH') ? LOW_Y : highY();
+  const color = COL[type];
+  const g = new THREE.Group(); const mats = []; const geos = [];
+  const mk = (geo, opacity, col) => {
+    const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity, depthWrite: false });
+    m.userData.base = opacity; mats.push(m); return new THREE.Mesh(geo, m);
+  };
+  const n = hold ? Math.max(2, Math.round(len / 0.9) + 1) : 1;
+  for (let i = 0; i < n; i++) {
+    const z = hold ? -len / 2 + len * i / (n - 1) : 0;
+    const core = mk(gCore, 1, color); core.position.set(0, y, z);
+    const halo = mk(gHalo, 0.28, color); halo.position.set(0, y, z);
+    g.add(core, halo);
+    for (const sx of [-1, 1]) { const e = mk(gEm, 1, 0xffffff); e.position.set(sx * 1.55, y, z); g.add(e); }
+  }
+  if (hold) {
+    const pg = new THREE.PlaneGeometry(3.0, len).rotateX(-Math.PI / 2); geos.push(pg);
+    const p = mk(pg, 0.12, color); p.position.set(0, y, 0); g.add(p);
+  }
+  const sp = labelSprite(TXT[type], TXTCOL[type]);
+  sp.position.set(0, y + ((type === 'L' || type === 'LH') ? 0.75 : 0.6), -len / 2);
+  mats.push(sp.material); g.add(sp);
+  g.position.z = -16; world.add(g);
+  lasers.push({ g, mats, geos, type, len, z: -16, hit: false, done: false });
+  S.lastLen = len; S.lastType = type; S.lastWasHold = hold;
+}
+function removeLaser(L) {
+  world.remove(L.g);
+  L.mats.forEach(m => m.dispose()); L.geos.forEach(x => x.dispose());
+}
+function pickType() {
+  const r = Math.random();
+  if (S.t > 30 && !S.lastWasHold && r < 0.16) return 'LH';
+  if (S.t > 45 && !S.lastWasHold && r < 0.28) return 'HH';
+  const alt = S.lastType === 'L' ? 'H' : 'L';
+  if (S.lastType === 'L' || S.lastType === 'H') return Math.random() < 0.7 ? alt : S.lastType;
+  return Math.random() < 0.5 ? 'L' : 'H';
+}
+/* hurtboxes: head (headset) for high lasers, foot (ankle controller) for low lasers.
+   z is measured in tunnel space, so stepping forward/back really moves you into or out of a beam. */
+const nearZ = (z, L, r) => Math.abs(z - L.z) < L.len / 2 + r;
+function laserHurts(L) {
+  switch (L.type) {
+    case 'L':  return nearZ(P.footL.z, L, 0.15) && !(P.clearG || P.hangG);
+    case 'LH': return nearZ(P.footL.z, L, 0.15) && !P.hangG;
+    default:   return nearZ(P.headL.z, L, 0.22) && !(P.crouchG && !P.hang);   // H, HH
+  }
+}
+
+/* ------------------------------------------------------------------ audio: sfx + music */
+let actx = null, master = null;
+function initAudio() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!master) { master = actx.createGain(); master.gain.value = 0.6; master.connect(actx.destination); }
+    actx.resume();
+  } catch (e) {}
+}
+function beep(f, d, type = 'sine', v = 0.12, f2) {
+  if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d);
+}
+const Music = {
+  on: false, step: 0, next: 0, bpm: 112, timer: null, el: null, noise: null, bus: null,
+  start() {
+    if (this.on || !actx) return; this.on = true;
+    fetch('laser-tunnel-music.mp3', { method: 'HEAD' }).then(r => {
+      if (!r.ok) throw 0;
+      this.el = new Audio('laser-tunnel-music.mp3'); this.el.loop = true; this.el.volume = 0.7; return this.el.play();
+    }).catch(() => { if (!this.el) this.synth(); });
+  },
+  synth() {
+    this.bus = actx.createGain(); this.bus.gain.value = 0.5; this.bus.connect(master);
+    const len = actx.sampleRate * 0.5, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.noise = buf; this.next = actx.currentTime + 0.1; this.step = 0;
+    this.timer = setInterval(() => this.sched(), 30);
+  },
+  setLevel(l) { this.bpm = 112 + 5 * Math.min(l, 8); if (this.el) this.el.playbackRate = 1 + 0.02 * Math.min(l, 8); },
+  duck() { if (!this.bus) return; const t = actx.currentTime; this.bus.gain.cancelScheduledValues(t); this.bus.gain.setValueAtTime(0.12, t); this.bus.gain.linearRampToValueAtTime(0.5, t + 0.6); },
+  sched() {
+    while (this.next < actx.currentTime + 0.15) {
+      this.play(this.step, this.next);
+      this.next += 60 / this.bpm / 4; this.step = (this.step + 1) % 64;
+    }
+  },
+  tone(f, t, dur, type, vol, lp) {
+    const o = actx.createOscillator(), g = actx.createGain(), fl = actx.createBiquadFilter();
+    o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = lp || 2000;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(fl).connect(g).connect(this.bus); o.start(t); o.stop(t + dur + 0.02);
+  },
+  kick(t) {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g).connect(this.bus); o.start(t); o.stop(t + 0.25);
+  },
+  hat(t, v) {
+    const s = actx.createBufferSource(), g = actx.createGain(), hp = actx.createBiquadFilter();
+    s.buffer = this.noise; hp.type = 'highpass'; hp.frequency.value = 7000;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    s.connect(hp).connect(g).connect(this.bus); s.start(t); s.stop(t + 0.06);
+  },
+  play(s, t) {
+    const lvl = S.level, chord = Math.floor(s / 16) % 4, root = [0, -4, 3, -2][chord];   // Am F C G
+    const hz = n => 55 * Math.pow(2, (root + n) / 12);
+    if (s % 4 === 0) this.kick(t);
+    if (s % 4 === 2) this.hat(t, 0.22);
+    if (lvl >= 2 && s % 2 === 1) this.hat(t, 0.1);
+    if (s % 8 === 0 || s % 8 === 3 || s % 8 === 6) this.tone(hz(0), t, 0.2, 'sawtooth', 0.28, 500 + lvl * 80);
+    if (lvl >= 2 && s % 2 === 0) this.tone(hz(24 + [0, 7, 12, 7][(s / 2) % 4 | 0]), t, 0.12, 'square', 0.07, 2600);
+    if (s % 16 === 0) this.tone(hz(12), t, 60 / this.bpm * 4, 'triangle', 0.12, 900);
+  }
+};
+
+/* ------------------------------------------------------------------ haptics / flash */
+function haptic(hand) {
+  const s = renderer.xr.getSession && renderer.xr.getSession();
+  if (!s) return;
+  for (const src of s.inputSources) {
+    if (hand && src.handedness !== hand) continue;
+    src.gamepad?.hapticActuators?.[0]?.pulse?.(1, 250);
+  }
+}
+const flash = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12),
+  new THREE.MeshBasicMaterial({ color: 0xff0000, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+flash.renderOrder = 1000; camera.add(flash);
+let flashT = 0;
+
+/* ------------------------------------------------------------------ keyboard (desktop sim) */
+const K = {}; let jumpT = -1, baseY = 1.7;
+addEventListener('keydown', e => {
+  K[e.code] = true;
+  if (S.mode !== 'desk') return;
+  if (e.code === 'Space') { e.preventDefault(); if (jumpT < 0) jumpT = 0; }
+  if (e.code === 'KeyR' && S.phase === 'over') startCountdown();
+});
+addEventListener('keyup', e => { K[e.code] = false; });
+
+/* ------------------------------------------------------------------ player sampling */
+function sampleXR(frame) {
+  renderer.xr.getCamera().getWorldPosition(P.head);
+  P.ctrl = {};
+  const session = renderer.xr.getSession(), ref = renderer.xr.getReferenceSpace();
+  if (!(frame && session && ref)) return;
+  updatePlanes(frame);
+  for (const src of session.inputSources) {
+    const h = src.handedness;
+    if (!src.gripSpace || !src.gamepad || !h || h === 'none') continue;
+    const pose = frame.getPose(src.gripSpace, ref);
+    const trig = !!(src.gamepad.buttons[0] && src.gamepad.buttons[0].pressed);
+    const prev = !!P.trigPrev[h]; P.trigPrev[h] = trig;
+    P.ctrl[h] = {
+      pos: pose ? new THREE.Vector3(pose.transform.position.x, pose.transform.position.y, pose.transform.position.z) : null,
+      ok: !!pose && !pose.emulatedPosition, trig, trigEdge: trig && !prev
+    };
+  }
+  const fh = S.footHand, hh = fh ? (fh === 'left' ? 'right' : 'left') : null;
+  P.foot = fh && P.ctrl[fh] && P.ctrl[fh].pos ? P.ctrl[fh] : null;
+  P.hand = hh && P.ctrl[hh] && P.ctrl[hh].pos ? P.ctrl[hh] : null;
+}
+function sampleDesk(dt) {
+  const crouch = K.KeyC || K.ArrowDown;
+  baseY += ((crouch ? 1.0 : S.standH) - baseY) * Math.min(1, dt * 14);
+  let jy = 0;
+  if (jumpT >= 0) { jumpT += dt; const u = jumpT / 0.55; if (u >= 1) jumpT = -1; else jy = 0.32 * 4 * u * (1 - u); }
+  P.deskHang = !!(K.KeyH || K.ArrowUp);
+  P.head.set(0, baseY + jy, 0);
+  P.foot = { pos: new THREE.Vector3(0, S.footRestH + jy + (P.deskHang ? 0.5 : 0), 0), ok: true };
+  P.hand = null;
+  camera.position.copy(P.head);
+}
+function samplePlayer(frame, dt) {
+  world.updateMatrixWorld(true);
+  if (S.mode === 'xr') sampleXR(frame); else sampleDesk(dt);
+
+  P.headL.copy(P.head); world.worldToLocal(P.headL);
+  P.footOK = !!(P.foot && P.foot.ok);
+  if (P.foot) { P.footL.copy(P.foot.pos); world.worldToLocal(P.footL); }
+  else P.footL.set(P.headL.x, 0, P.headL.z);
+  // if the foot controller drops out of tracking, fall back to head rise so the game keeps going
+  P.footLift = P.footOK ? P.footL.y - S.footRestH : Math.max(0, P.headL.y - S.standH);
+  if (!P.footOK) P.footL.z = P.headL.z;
+
+  if (S.mode === 'xr') {
+    P.handOK = !!(P.hand && P.hand.ok);
+    P.hang = !!(S.barA && P.handOK &&
+      distPointSeg(P.hand.pos, S.barA, S.barB) < 0.30 &&       // hand is on the bar
+      P.hand.pos.y > P.head.y + 0.05 &&                          // and above your head
+      (!P.footOK || P.footLift > 0.10));                         // and your feet are really off the floor
+  } else P.hang = P.deskHang;
+
+  const crouched = P.headL.y < highY() - 0.14;
+  P.airT = P.footLift > FOOT_CLEAR ? 0.18 : Math.max(0, P.airT - dt);
+  P.crouchT = crouched ? 0.10 : Math.max(0, P.crouchT - dt);
+  P.hangT = P.hang ? 0.15 : Math.max(0, P.hangT - dt);
+  P.clearG = P.airT > 0; P.crouchG = P.crouchT > 0; P.hangG = P.hangT > 0;
+
+  // foot marker follows the real ankle controller so you can see your hurtbox
+  if (P.foot && S.mode === 'xr') {
+    footMarker.visible = true; footMarker.position.copy(P.foot.pos);
+    footMarker.material.color.setHex(S.hitFlashT > 0 ? 0xff3344 : (P.footOK ? 0x33ffff : 0xffaa00));
+  } else footMarker.visible = false;
+  if (S.hitFlashT > 0) S.hitFlashT -= dt;
+}
+
+/* ------------------------------------------------------------------ game flow */
+function setPhase(p) { S.phase = p; S.needMsg = true; }
+function resetRun() {
+  Object.assign(S, { t: 0, level: 1, speed: 3, hp: 100, score: 0, combo: 0, invuln: 0, jumps: 0, ducks: 0,
+    hangs: 0, hangTime: 0, hits: 0, spawnTimer: 2.2, lastLen: 0.3, lastType: null, lastWasHold: false, evt: '', evtT: 0 });
+  for (const L of lasers) removeLaser(L);
+  lasers.length = 0; Music.setLevel(1);
+}
+function startCountdown() {
+  resetRun(); S.countdown = 3.99; S.cdShown = -1; hud.mesh.visible = false;
+  hud.mesh.position.set(0, Math.max(2.2, S.standH + 0.55), -4.2);
+  setPhase('countdown'); S.needMsg = false;
+}
+function placeWorld() {
+  // tunnel runs perpendicular to the marked bar; origin is where you stand under it
+  const A = S.barA, B = S.barB;
+  const ax = tmpA.set(B.x - A.x, 0, B.z - A.z); const len2 = Math.max(0.01, ax.length()); ax.normalize();
+  const perp = tmpB.set(-ax.z, 0, ax.x);
+  camera.getWorldDirection(tmpC); tmpC.y = 0; tmpC.normalize();
+  if (perp.dot(tmpC) < 0) perp.negate();
+  const head = P.head;
+  const tt = Math.max(0, Math.min(len2, (head.x - A.x) * ax.x + (head.z - A.z) * ax.z));
+  world.position.set(A.x + ax.x * tt, S.floorY, A.z + ax.z * tt);
+  world.rotation.y = Math.atan2(-perp.x, -perp.z);
+  world.updateMatrixWorld(true);
+}
+function event(text) { S.evt = text; S.evtT = 0.9; }
+
+function hitLaser(L) {
+  L.hit = true;
+  if (S.invuln > 0) return;
+  S.hp -= 25; S.invuln = 1.0; S.combo = 0; S.hits++; S.hitFlashT = 0.4;
+  flashT = 1; haptic(); beep(160, 0.35, 'sawtooth', 0.18, 60); Music.duck(); event('HIT!');
+  if (S.hp <= 0) gameOver();
+}
+function cleanPass(L) {
+  const hold = L.type === 'LH' || L.type === 'HH';
+  S.score += Math.round((hold ? 150 : 100) * (1 + Math.min(S.combo, 9) * 0.1));
+  S.combo++; S.hp = Math.min(100, S.hp + 3);
+  if (L.type === 'L') { if (P.hangG) S.hangs++; else S.jumps++; }
+  else if (L.type === 'LH') S.hangs++;
+  else S.ducks++;
+  beep(660 + Math.min(S.combo, 10) * 40, 0.12, 'triangle', 0.1);
+  if (S.combo > 0 && S.combo % 5 === 0) event('COMBO x' + S.combo);
+}
+function gameOver() {
+  setPhase('over'); S.overT = 0; hud.mesh.visible = false;
+  let best = 0;
+  try { best = +localStorage.getItem('lt_best') || 0; if (S.score > best) { best = S.score; localStorage.setItem('lt_best', best); } } catch (e) { best = Math.max(best, S.score); }
+  showMsg('TIME!', [
+    `Score ${S.score}   (best ${best})`,
+    `${S.jumps} jumps · ${S.ducks} ducks · ${S.hangs} hangs`,
+    `Hang time ${S.hangTime.toFixed(1)}s · survived ${S.t.toFixed(0)}s`,
+    S.mode === 'xr' ? 'Press a trigger to go again' : 'Press R to go again'
+  ], '#ff4488');
+  S.needMsg = false;
+}
+
+const edge = h => P.ctrl[h] && P.ctrl[h].trigEdge;
+const otherHand = h => (h === 'left' ? 'right' : 'left');
+
+function step(dt) {
+  scrollRings(dt, S.phase === 'play' ? S.speed : 1.2);
+  if (flashT > 0) flashT = Math.max(0, flashT - dt * 2.2);
+  flash.material.opacity = flashT * 0.5;
+
+  switch (S.phase) {
+    case 'scan': {
+      const lines = S.planeSupport
+        ? ['Walk and look around: floor, walls, the bar.', `Surfaces found: ${S.planeCount}`, 'Press any trigger when the floor is outlined.']
+        : ['Room surfaces are not available in this browser.', 'The Guardian floor will be used instead.', 'Press any trigger to continue.'];
+      if (S.needMsg) { showMsg('SCAN YOUR ROOM', lines); S.needMsg = false; S.planeShown = S.planeCount; }
+      else if (S.planeShown !== S.planeCount) { drawMsg('SCAN YOUR ROOM', lines); S.planeShown = S.planeCount; }
+      if (edge('left') || edge('right')) { beep(520, 0.12, 'triangle'); setPhase('pickFoot'); }
+      break;
+    }
+    case 'pickFoot': {
+      if (S.needMsg) { showMsg('FOOT CONTROLLER', ['Pick the controller that goes on your ANKLE.', 'Press its TRIGGER now, then strap it on.']); S.needMsg = false; }
+      for (const h of ['left', 'right']) if (edge(h)) { S.footHand = h; beep(600, 0.12, 'triangle'); setPhase('stand'); break; }
+      break;
+    }
+    case 'stand': {
+      const hh = otherHand(S.footHand);
+      if (S.needMsg) { showMsg('STAND TALL', ['Ankle controller on, both feet flat, under your bar.', 'Press the trigger on your HAND controller.']); S.needMsg = false; }
+      if (edge(hh)) {
+        if (!(P.ctrl[S.footHand] && P.ctrl[S.footHand].ok)) { drawMsg('CAN\'T SEE FOOT', ['Look down at the ankle controller', 'so the headset can see it, then trigger again.'], '#ffaa44'); beep(200, 0.2, 'square'); }
+        else {
+          S.standH = Math.min(2.2, Math.max(1.2, P.head.y - S.floorY));
+          S.footRestH = P.ctrl[S.footHand].pos.y - S.floorY;
+          beep(640, 0.12, 'triangle'); setPhase('barA');
+        }
+      }
+      break;
+    }
+    case 'barA': {
+      const hh = otherHand(S.footHand);
+      if (S.needMsg) { showMsg('MARK THE BAR · 1/2', ['Touch one END of your pull-up bar', 'with the hand controller, then press its trigger.']); S.needMsg = false; }
+      if (edge(hh) && P.ctrl[hh].pos) { S.barA = P.ctrl[hh].pos.clone(); beep(700, 0.12, 'triangle'); haptic(hh); setPhase('barB'); }
+      break;
+    }
+    case 'barB': {
+      const hh = otherHand(S.footHand);
+      if (S.needMsg) { showMsg('MARK THE BAR · 2/2', ['Now touch the OTHER end and press the trigger.']); S.needMsg = false; }
+      if (edge(hh) && P.ctrl[hh].pos) {
+        const B = P.ctrl[hh].pos;
+        if (B.distanceTo(S.barA) < 0.4) { drawMsg('TOO CLOSE', ['Touch the far end of the bar.'], '#ffaa44'); beep(200, 0.2, 'square'); }
+        else { S.barB = B.clone(); buildBar(S.barA, S.barB); beep(780, 0.12, 'triangle'); haptic(hh); setPhase('facing'); }
+      }
+      break;
+    }
+    case 'facing': {
+      const hh = otherHand(S.footHand);
+      if (S.needMsg) { showMsg('FACE THE LASERS', ['Stand under the bar, looking down the room', 'where the lasers should come from. Trigger.']); S.needMsg = false; }
+      if (edge(hh)) { placeWorld(); setPlanesFaint(false); beep(880, 0.2, 'triangle'); startCountdown(); }
+      break;
+    }
+    case 'countdown': {
+      S.countdown -= dt;
+      const n = Math.ceil(S.countdown);
+      if (n !== S.cdShown && n > 0) { S.cdShown = n; showMsg(String(n), ['Get ready…'], '#ffcc44'); beep(440, 0.15, 'square', 0.08); }
+      if (S.countdown <= 0) { hideMsg(); hud.mesh.visible = true; setPhase('play'); S.needMsg = false; drawHUD(); beep(880, 0.25, 'triangle'); Music.start(); }
+      break;
+    }
+    case 'play': playStep(dt); break;
+    case 'over': {
+      S.overT += dt;
+      if (S.overT > 2.5 && (S.mode === 'xr') && (edge('left') || edge('right'))) startCountdown();
+      break;
+    }
+  }
+}
+
+function playStep(dt) {
+  S.t += dt;
+  S.invuln = Math.max(0, S.invuln - dt);
+  const lvl = 1 + Math.floor(S.t / 20);
+  if (lvl !== S.level) { S.level = lvl; S.spawnTimer += 3.5; Music.setLevel(lvl); event('LEVEL ' + lvl + ' · shake it out'); beep(520, 0.3, 'triangle', 0.12, 900); }
+  S.speed = Math.min(6, 3 + 0.3 * (S.level - 1));
+  if (P.hang) S.hangTime += dt;
+
+  S.spawnTimer -= dt;
+  if (S.spawnTimer <= 0) {
+    spawn(pickType());
+    const L = lasers[lasers.length - 1];
+    const gap = Math.max(2.6, 4.6 - 0.25 * S.level) + Math.random() * 1.2 + (L.type === 'LH' || L.type === 'HH' ? 2.5 : 0);
+    S.spawnTimer = (L.len + gap) / S.speed;
+  }
+
+  for (let i = lasers.length - 1; i >= 0; i--) {
+    const L = lasers[i];
+    L.z += S.speed * dt; L.g.position.z = L.z;
+    const a = Math.min(1, Math.max(0, (L.z + 16) / 4));
+    for (const m of L.mats) m.opacity = m.userData.base * a;
+    if (!L.hit && S.phase === 'play' && laserHurts(L)) hitLaser(L);
+    const half = L.len / 2 + 0.15;
+    if (!L.done && L.z - half > 0) { L.done = true; if (!L.hit && S.phase === 'play') cleanPass(L); }
+    if (L.z > 5) { removeLaser(L); lasers.splice(i, 1); }
+  }
+  if (S.evtT > 0) S.evtT -= dt;
+  S.hudT -= dt;
+  if (S.hudT <= 0 && S.phase === 'play') { drawHUD(); S.hudT = 0.12; }
+}
+
+/* ------------------------------------------------------------------ boot */
+const ui = document.getElementById('ui');
+const btnMR = document.getElementById('btnMR'), btnDesk = document.getElementById('btnDesk'), note = document.getElementById('mrNote');
+
+if (navigator.xr) {
+  navigator.xr.isSessionSupported('immersive-ar').then(ok => {
+    btnMR.disabled = !ok;
+    note.textContent = ok ? 'Passthrough mixed reality available.' : 'Immersive AR is not supported here. Open this page in the Quest Browser (https).';
+  }).catch(() => { note.textContent = 'Could not query WebXR.'; });
+} else note.textContent = 'WebXR not available here. Open in the Quest Browser (https).';
+
+btnMR.onclick = async () => {
+  initAudio();
+  try {
+    const session = await navigator.xr.requestSession('immersive-ar', {
+      requiredFeatures: ['local-floor'],
+      optionalFeatures: ['plane-detection']
+    });
+    session.addEventListener('end', () => location.reload());
+    await renderer.xr.setSession(session);
+    S.mode = 'xr'; ui.style.display = 'none';
+    setPhase('scan');
+  } catch (e) { note.textContent = 'Could not start AR session: ' + e.message; }
+};
+btnDesk.onclick = () => {
+  initAudio();
+  S.mode = 'desk'; ui.style.display = 'none';
+  S.standH = 1.7; S.footRestH = 0.1; baseY = 1.7;
+  S.barA = new THREE.Vector3(-1.2, 2.2, -0.3); S.barB = new THREE.Vector3(1.2, 2.2, -0.3);
+  buildBar(S.barA, S.barB);
+  world.position.set(0, 0, 0); world.rotation.y = 0;
+  camera.position.set(0, 1.7, 0);
+  startCountdown();
+};
+
+let last = 0;
+renderer.setAnimationLoop((time, frame) => {
+  const dt = Math.min(0.05, Math.max(0, (time - last) / 1000)); last = time;
+  if (S.mode) { samplePlayer(frame, dt); step(dt); }
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
