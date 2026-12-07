@@ -82,8 +82,10 @@ const P = {
   airT: 0, crouchT: 0, hangT: 0, clearG: false, crouchG: false, hangG: false
 };
 const highY = () => S.standH * 0.83;
-const LOW_Y = 0.18;
-const FOOT_CLEAR = 0.22;     // foot must rise this far above its resting height to clear a low laser
+const LOW_Y = 0.15;
+const FOOT_CLEAR = 0.12;     // forgiving: the ankle only has to rise 12 cm to clear a low laser
+const FOOT_R = 0.08;         // foot hurtbox depth (tunnel z)
+const HEAD_ASSIST = 0.07;    // a head rise this big also counts as a jump (covers ankle-tracking dropouts)
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3(), tmpD = new THREE.Vector3();
 
 /* ------------------------------------------------------------------ panels & labels */
@@ -162,7 +164,7 @@ function drawHUD() {
   box(ctx, 40, 228, 560, 34, 17, 'rgba(255,255,255,.12)');
   box(ctx, 40, 228, Math.max(0, 560 * S.hp / 100), 34, 17, S.hp > 40 ? '#3f9' : '#f45');
   ctx.font = '700 26px system-ui'; ctx.textAlign = 'right';
-  ctx.fillStyle = P.footOK ? '#3f9' : '#f45'; ctx.fillText(P.footOK ? 'FOOT TRACKED' : 'FOOT LOST', 990, 280);
+  ctx.fillStyle = P.footOK ? (P.footEmu ? '#fc4' : '#3f9') : '#f45'; ctx.fillText(P.footOK ? (P.footEmu ? 'FOOT (ESTIMATED)' : 'FOOT TRACKED') : 'FOOT LOST', 990, 280);
   ctx.textAlign = 'left';
   if (S.evtT > 0) {
     ctx.textAlign = 'center'; ctx.fillStyle = S.evt.startsWith('HIT') ? '#f45' : '#3ff';
@@ -207,20 +209,36 @@ const footMarker = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10),
   new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: 0.45, depthWrite: false }));
 footMarker.visible = false; scene.add(footMarker);
 
-const barGroup = new THREE.Group(); barGroup.visible = false; scene.add(barGroup);
-function buildBar(A, B) {
-  while (barGroup.children.length) { const c = barGroup.children.pop(); c.geometry.dispose(); c.material.dispose(); }
-  const len = A.distanceTo(B) + 0.3;
-  const dir = tmpA.copy(B).sub(A).normalize().clone();
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-  const mid = A.clone().add(B).multiplyScalar(0.5);
-  for (const [r, op] of [[0.03, 0.6], [0.09, 0.14]]) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 14),
-      new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: op, depthWrite: false }));
-    m.position.copy(mid); m.quaternion.copy(q); barGroup.add(m);
-  }
-  barGroup.visible = true;
+/* trigger guides: ghost lines across the hit plane + a gauge on each side showing where your head and foot are right now */
+const guide = new THREE.Group(); world.add(guide); guide.visible = false;
+const gmat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, depthWrite: false });
+const gHeadLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0x33ffff));
+const gFootLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0xff3ca0));
+const headBall = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), gmat(0x33ffff));
+const footBall = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), gmat(0xff3ca0));
+headBall.material.opacity = footBall.material.opacity = 0.95;
+const railGeo = new THREE.BoxGeometry(0.015, 2.4, 0.015), railMat = gmat(0x88aacc); railMat.opacity = 0.25;
+const railL = new THREE.Mesh(railGeo, railMat), railR = new THREE.Mesh(railGeo, railMat);
+railL.position.set(-1.45, 1.2, 0); railR.position.set(1.45, 1.2, 0);
+const lblHead = labelSprite('HEAD', '#7ff'), lblFoot = labelSprite('FOOT', '#ff7cc0');
+lblHead.scale.set(0.8, 0.2, 1); lblFoot.scale.set(0.8, 0.2, 1);
+lblHead.position.set(-1.45, 2.55, 0); lblFoot.position.set(1.45, 2.55, 0);
+guide.add(gHeadLine, gFootLine, headBall, footBall, railL, railR, lblHead, lblFoot);
+function buildGuides() {
+  gHeadLine.position.set(0, highY() - 0.14, 0);          // head must be BELOW this to pass a cyan laser
+  gFootLine.position.set(0, S.footRestH + FOOT_CLEAR, 0); // foot must be ABOVE this to pass a pink laser
+  guide.visible = true;
 }
+function updateGuides() {
+  if (!guide.visible) return;
+  headBall.position.set(-1.45, P.headL.y, 0);
+  footBall.position.set(1.45, P.footOK ? P.footL.y : S.footRestH + P.footLift, 0);
+  headBall.material.color.setHex(P.headL.y < gHeadLine.position.y ? 0x33ff99 : 0x33ffff);
+  footBall.material.color.setHex(P.clearG ? 0x33ff99 : 0xff3ca0);
+}
+
+const barGroup = new THREE.Group(); barGroup.visible = false; scene.add(barGroup);
+function buildBar() { barGroup.visible = false; }   // the real bar is visible through passthrough; we only keep its position for grip detection
 function distPointSeg(p, a, b) {
   const ab = tmpC.subVectors(b, a), ap = tmpD.subVectors(p, a);
   const t = Math.max(0, Math.min(1, ap.dot(ab) / Math.max(1e-6, ab.lengthSq())));
@@ -329,8 +347,8 @@ function pickType() {
 const nearZ = (z, L, r) => Math.abs(z - L.z) < L.len / 2 + r;
 function laserHurts(L) {
   switch (L.type) {
-    case 'L':  return nearZ(P.footL.z, L, 0.15) && !(P.clearG || P.hangG);
-    case 'LH': return nearZ(P.footL.z, L, 0.15) && !P.hangG;
+    case 'L':  return nearZ(P.footL.z, L, FOOT_R) && !(P.clearG || P.hangG);
+    case 'LH': return nearZ(P.footL.z, L, FOOT_R) && !P.hangG;
     default:   return nearZ(P.headL.z, L, 0.22) && !(P.crouchG && !P.hang);   // H, HH
   }
 }
@@ -464,7 +482,7 @@ function sampleXR(frame) {
     const prev = !!P.trigPrev[h]; P.trigPrev[h] = trig;
     P.ctrl[h] = {
       pos: pose ? new THREE.Vector3(pose.transform.position.x, pose.transform.position.y, pose.transform.position.z) : null,
-      ok: !!pose && !pose.emulatedPosition, trig, trigEdge: trig && !prev
+      ok: !!pose, emu: !!pose && pose.emulatedPosition, trig, trigEdge: trig && !prev
     };
   }
   const fh = S.footHand, hh = fh ? (fh === 'left' ? 'right' : 'left') : null;
@@ -487,25 +505,27 @@ function samplePlayer(frame, dt) {
   if (S.mode === 'xr') sampleXR(frame); else sampleDesk(dt);
 
   P.headL.copy(P.head); world.worldToLocal(P.headL);
-  P.footOK = !!(P.foot && P.foot.ok);
+  P.footOK = !!(P.foot && P.foot.ok); P.footEmu = !!(P.foot && P.foot.emu);
   if (P.foot) { P.footL.copy(P.foot.pos); world.worldToLocal(P.footL); }
   else P.footL.set(P.headL.x, 0, P.headL.z);
   // if the foot controller drops out of tracking, fall back to head rise so the game keeps going
-  P.footLift = P.footOK ? P.footL.y - S.footRestH : Math.max(0, P.headL.y - S.standH);
+  const headRise = Math.max(0, P.headL.y - S.standH);
+  P.footLift = P.footOK ? P.footL.y - S.footRestH : headRise;
+  const lifted = P.footLift > FOOT_CLEAR || headRise > HEAD_ASSIST;
   if (!P.footOK) P.footL.z = P.headL.z;
 
   if (S.mode === 'xr') {
     P.handOK = !!(P.hand && P.hand.ok);
     P.hang = !!(S.barA && S.barB && P.handOK &&
-      distPointSeg(P.hand.pos, S.barA, S.barB) < 0.30 &&       // hand is on the bar
+      distPointSeg(P.hand.pos, S.barA, S.barB) < 0.40 &&       // hand is on the bar
       P.hand.pos.y > P.head.y + 0.05 &&                          // and above your head
-      (!P.footOK || P.footLift > 0.10));                         // and your feet are really off the floor
+      (!P.footOK || P.footLift > 0.04));                         // and your feet are really off the floor
   } else P.hang = P.deskHang;
 
   const crouched = P.headL.y < highY() - 0.14;
-  P.airT = P.footLift > FOOT_CLEAR ? 0.18 : Math.max(0, P.airT - dt);
+  P.airT = lifted ? 0.35 : Math.max(0, P.airT - dt);
   P.crouchT = crouched ? 0.10 : Math.max(0, P.crouchT - dt);
-  P.hangT = P.hang ? 0.15 : Math.max(0, P.hangT - dt);
+  P.hangT = P.hang ? 0.30 : Math.max(0, P.hangT - dt);
   P.clearG = P.airT > 0; P.crouchG = P.crouchT > 0; P.hangG = P.hangT > 0;
 
   // foot marker follows the real ankle controller so you can see your hurtbox
@@ -514,6 +534,7 @@ function samplePlayer(frame, dt) {
     footMarker.material.color.setHex(S.hitFlashT > 0 ? 0xff3344 : (P.footOK ? 0x33ffff : 0xffaa00));
   } else footMarker.visible = false;
   if (S.hitFlashT > 0) S.hitFlashT -= dt;
+  updateGuides();
 }
 
 /* ------------------------------------------------------------------ game flow */
@@ -527,6 +548,7 @@ function resetRun() {
 function startCountdown() {
   resetRun(); S.countdown = 3.99; S.cdShown = -1; hud.mesh.visible = false;
   hud.mesh.position.set(0, Math.max(2.2, S.standH + 0.55), -4.2);
+  buildGuides();
   setPhase('countdown'); S.needMsg = false;
 }
 function placeWorld() {
