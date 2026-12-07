@@ -341,7 +341,7 @@ function initAudio() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (!master) { master = actx.createGain(); master.gain.value = 0.6; master.connect(actx.destination); }
-    actx.resume();
+    actx.resume(); loadSfx();
   } catch (e) {}
 }
 function beep(f, d, type = 'sine', v = 0.12, f2) {
@@ -350,6 +350,26 @@ function beep(f, d, type = 'sine', v = 0.12, f2) {
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d);
+}
+/* optional ElevenLabs sfx: sfx-laser.mp3, sfx-hit.mp3, sfx-duck.mp3, sfx-jump.mp3 next to this file; synth beeps are the fallback */
+const SFX = {};
+async function loadSfx() {
+  if (!actx) return;
+  for (const n of ['laser', 'hit', 'duck', 'jump']) {
+    if (SFX[n] !== undefined) continue;
+    SFX[n] = null;
+    try {
+      const r = await fetch('sfx-' + n + '.mp3');
+      if (r.ok) SFX[n] = await actx.decodeAudioData(await r.arrayBuffer());
+    } catch (e) {}
+  }
+}
+function sfx(n, vol = 0.8, fallback) {
+  const b = SFX[n];
+  if (!b || !actx) { if (fallback) fallback(); return; }
+  const s = actx.createBufferSource(), g = actx.createGain();
+  s.buffer = b; s.playbackRate.value = 0.95 + Math.random() * 0.1; g.gain.value = vol;
+  s.connect(g).connect(master || actx.destination); s.start();
 }
 const Music = {
   on: false, step: 0, next: 0, bpm: 112, timer: null, el: null, noise: null, bus: null,
@@ -476,7 +496,7 @@ function samplePlayer(frame, dt) {
 
   if (S.mode === 'xr') {
     P.handOK = !!(P.hand && P.hand.ok);
-    P.hang = !!(S.barA && P.handOK &&
+    P.hang = !!(S.barA && S.barB && P.handOK &&
       distPointSeg(P.hand.pos, S.barA, S.barB) < 0.30 &&       // hand is on the bar
       P.hand.pos.y > P.head.y + 0.05 &&                          // and above your head
       (!P.footOK || P.footLift > 0.10));                         // and your feet are really off the floor
@@ -528,7 +548,7 @@ function hitLaser(L) {
   L.hit = true;
   if (S.invuln > 0) return;
   S.hp -= 25; S.invuln = 1.0; S.combo = 0; S.hits++; S.hitFlashT = 0.4;
-  flashT = 1; haptic(); beep(160, 0.35, 'sawtooth', 0.18, 60); Music.duck(); event('HIT!');
+  flashT = 1; haptic(); sfx('hit', 0.9, () => beep(160, 0.35, 'sawtooth', 0.18, 60)); Music.duck(); event('HIT!');
   if (S.hp <= 0) gameOver();
 }
 function cleanPass(L) {
@@ -539,6 +559,7 @@ function cleanPass(L) {
   else if (L.type === 'LH') S.hangs++;
   else S.ducks++;
   beep(660 + Math.min(S.combo, 10) * 40, 0.12, 'triangle', 0.1);
+  sfx(L.type === 'H' || L.type === 'HH' ? 'duck' : 'jump', 0.7);
   if (S.combo > 0 && S.combo % 5 === 0) event('COMBO x' + S.combo);
 }
 function gameOver() {
@@ -649,6 +670,7 @@ function playStep(dt) {
     L.z += S.speed * dt; L.g.position.z = L.z;
     const a = Math.min(1, Math.max(0, (L.z + 16) / 4));
     for (const m of L.mats) m.opacity = m.userData.base * a;
+    if (!L.sfx && L.z > -1.5) { L.sfx = true; sfx('laser', 0.8); }
     if (!L.hit && S.phase === 'play' && laserHurts(L)) hitLaser(L);
     const half = L.len / 2 + 0.15;
     if (!L.done && L.z - half > 0) { L.done = true; if (!L.hit && S.phase === 'play') cleanPass(L); }
@@ -697,7 +719,13 @@ btnDesk.onclick = () => {
 let last = 0;
 renderer.setAnimationLoop((time, frame) => {
   const dt = Math.min(0.05, Math.max(0, (time - last) / 1000)); last = time;
-  if (S.mode) { samplePlayer(frame, dt); step(dt); }
+  if (S.mode) {
+    try { samplePlayer(frame, dt); step(dt); }
+    catch (e) {   // never let one bad frame kill the session
+      console.error(e);
+      if (!S.errShown) { S.errShown = true; try { showMsg('OOPS', ['Something glitched: ' + String(e.message).slice(0, 60), 'The game is carrying on.'], '#ffaa44'); } catch (e2) {} }
+    }
+  }
   renderer.render(scene, camera);
 });
 </script>
