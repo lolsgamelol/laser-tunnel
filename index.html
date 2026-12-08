@@ -30,17 +30,18 @@
   <h2>★ 80s ANIME FITNESS FIGHT ★</h2>
   <h1>HYPER LASER TUNNEL</h1>
   <div class="jp">レーザー・トンネル</div>
-  <p>Fight the boss at the end of the tunnel in your real room! <b style="color:#7ff">Cyan</b> lasers hit your <b>head</b>: duck.
-     <b style="color:#ff8fc8">Pink</b> lasers hit your <b>foot</b>: jump or hang. <b style="color:#ffb14a">Orange</b> floor grids: hang from the bar.
-     <b style="color:#c9a5ff">Purple</b> grids: hold the squat.
-     The boss fires a wave, then it is YOUR TURN: <b>KICK the glowing energy orbs</b> at him to hurt him. <b>KICK the orange crates</b> to heal. <b>PULL-UPS</b> while hanging fire your super attack!</p>
-  <p><b>Both controllers needed:</b> one strapped to your <b>ankle</b> (foot hurtbox and kicks), one in your <b>hand</b> (marks the bar, tracks your grip).</p>
+  <p>Fight the boss at the end of the tunnel in your real room! <b>The boss attacks:</b> put your controllers down and dodge with your body.
+     <b style="color:#ff8fc8">Pink</b> lasers: jump. <b style="color:#7ff">Cyan</b>: duck. <b style="color:#9fb0ff">Blue</b>: deep squat.
+     <b style="color:#ffd86b">Gold</b>: get down into a <b>plank / press-up</b>. Floor grids: hold that position until the beam has passed.
+     Each stage brings lower lasers. <b style="color:#9dffbf">Health crates</b> fly past on your left or right: lean into them.
+     <b>Your turn:</b> grab your controllers and <b>PUNCH the energy orbs</b> at him. Every plank you hold charges a <b>SUPER ORB</b>.</p>
+  <p><b>The headset tracks your dodges.</b> You need clear floor about 2 m long in front of you and 1 m wide, so you can drop into a plank.</p>
   <button id="btnMR" disabled>ENTER MIXED REALITY!!</button>
   <div id="mrNote" class="keys"></div>
   <button id="btnDesk" class="alt">Desktop test mode</button>
-  <div class="keys">Desktop keys: <b>Space</b> jump · hold <b>C</b>/<b>↓</b> crouch · hold <b>H</b>/<b>↑</b> hang · <b>P</b> pull-up (while hanging) · <b>1 2 3</b> low/mid/high kick · <b>R</b> restart</div>
-  <p class="warn">Clear the space, put something soft under the bar, and only hang from a bar rated for your weight. Strap the ankle controller on firmly. Stop if anything hurts.</p>
-  <div class="keys">Optional audio next to this file: laser-tunnel-music.mp3, sfx-laser / hit / duck / jump / crate / boss .mp3, voice-narrator.mp3, voice-boss1 / 2 / 3 .mp3 (without them the game uses synth sounds and the browser voice)</div>
+  <div class="keys">Desktop keys: <b>Space</b> jump · hold <b>C</b>/<b>↓</b> duck · hold <b>V</b> deep squat · hold <b>X</b> plank · <b>A</b>/<b>D</b> lean · <b>1 2 3</b> low/mid/high punch · <b>R</b> restart</div>
+  <p class="warn">Clear the floor in front of you (you drop forward into a plank), use a mat if you can, and put the controllers somewhere you won't land on them. Stop if anything hurts.</p>
+  <div class="keys">Optional audio next to this file: laser-tunnel-music.mp3, sfx-laser / hit / duck / jump / crate / boss .mp3, voice-narrator.mp3, voice-narrator-2.mp3, voice-boss1 / 2 / 3 .mp3 (without them the game uses synth sounds and the browser voice)</div>
 </div>
 
 <script type="importmap">
@@ -75,51 +76,52 @@ addEventListener('resize', () => {
 const SPAWN_Z = -20, BOSS_Z = -22;          // lasers are fired from the far-away boss
 const CRATE_SPAWN = -10;
 const LASER_FAST_Z = -8, LASER_FAST = 2.4;  // lasers cross the long gap quickly, then slow to normal speed
-const ORB_DMG = 8, ORB_REACH = 0.4, ORB_LIFE = 3.0;
+const ORB_DMG = 8, ORB_LIFE = 3.6;
 const LOW_Y = 0.15;
-const FOOT_CLEAR = 0.12;     // ankle must rise this far to clear a low laser
-const FOOT_R = 0.08;         // foot hurtbox depth (tunnel z)
-const HEAD_ASSIST = 0.07;    // a head rise this big also counts as a jump (covers ankle-tracking dropouts)
-const KICK_SPEED = 0.8;      // m/s ankle speed needed to break a crate
-const KICK_REACH = 0.34;     // foot-to-crate distance that counts as contact
-const CRATE_Y = [0.22, 0.5, 0.75];
-const CRATE_HEAL = [10, 15, 22];
+const JUMP_RISE = 0.10;      // head must rise this far above your standing height to count as a jump (tiptoes are ~0.05-0.08)
+const BODY_R = 0.12;         // body depth (tunnel z) for low lasers
+const PUNCH_SPEED = 1.4;     // m/s hand speed needed to punch an orb
+const PUNCH_REACH = 0.28;    // hand-to-orb distance that counts as contact
+const ORB_Y = [0.52, 0.68, 0.84];   // orb heights as fractions of standing height: belly, chest, face
+const CRATE_X = 0.45, LEAN_NEED = 0.13, CRATE_HEAL = 20;
+const PUTDOWN_T = 5, PICKUP_T = 8;
 
 const BOSS_DEFS = [
-  { name: 'RONIN DUST', h: 3.5, hp: 120,
+  { name: 'RONIN DUST', h: 3.5, hp: 100,
     halo: 0x4aa8ff, intro: 'HEH. ANOTHER FOOL WANDERS IN...',
     v: ['Heh. Another fool wanders in.', 'Try dodging this!', 'The blade never misses!', 'Gah!', 'Not bad, kid!', 'Too slow!', 'Your reflexes are rotten!', 'Impossible. I was the blade.', 'Better luck in your next life.'] },
-  { name: 'MADAME MIDNIGHT', h: 3.7, hp: 160,
+  { name: 'MADAME MIDNIGHT', h: 3.7, hp: 140,
     halo: 0xff2d95, intro: 'OH, HOW DELICIOUS... DANCE FOR ME!',
     v: ['Oh, how delicious. Dance for me, darling!', 'Dance faster, darling!', 'Feel the midnight!', 'Ah! How dare you!', "You'll pay for that!", 'Oh, did that hurt?', 'Pathetic, darling.', 'Impossible. My beautiful night.', 'Goodnight, darling.'] },
-  { name: 'TRENCH BARON', h: 3.6, hp: 200,
+  { name: 'TRENCH BARON', h: 3.6, hp: 180,
     halo: 0xffb14a, intro: 'A GENTLEMAN ALWAYS WINS!',
     v: ['A gentleman always wins!', 'Behold, my trench coat of destiny!', 'You cannot beat style!', 'Ouch! My coat!', 'Such impudence!', 'Ha ha! Style wins!', 'Terribly sorry, old boy.', 'This cannot be. My coat.', 'A gentleman always wins.'] }
 ];
 
 const S = {
   mode: null,            // 'xr' | 'desk'
-  phase: 'idle',         // scan pickFoot stand barA barB facing countdown intro play ko over victory
-  floorY: 0, standH: 1.7, footRestH: 0.1, footHand: null,
+  phase: 'idle',         // scan stand countdown intro play ko over victory
+  floorY: 0, standH: 1.7, cx: 0,
   barA: null, barB: null,
   planeSupport: false, planeCount: 0, planeShown: -1,
   stage: 1, loop: 0, lastPh: 0,
   t: 0, speed: 3, hp: 100, score: 0, combo: 0, invuln: 0,
-  jumps: 0, ducks: 0, hangs: 0, hangTime: 0, hits: 0, crates: 0, pullups: 0, orbHits: 0,
+  jumps: 0, ducks: 0, squats: 0, planks: 0, plankTime: 0, hits: 0, crates: 0, orbHits: 0, punches: 0, endT: 0,
+  superOrbs: 0, superLeft: 0, nextType: null,
   turn: 'attack', waveLeft: 0, orbsLeft: 0, orbTimer: 0, turnT: 0, narrCool: 0,
   spawnTimer: 2, crateTimer: 4, lastLen: 0.3, lastType: null, lastWasHold: false,
   countdown: 3, cdShown: -1, introT: 0, koT: 0, overT: 0, evt: '', evtT: 0, hudT: 0, needMsg: false, hitFlashT: 0
 };
 const P = {
   head: new THREE.Vector3(), headL: new THREE.Vector3(),
-  foot: null, footL: new THREE.Vector3(), footOK: false, footEmu: false, footLift: 0,
-  prevFoot: new THREE.Vector3(), prevFootValid: false, footV: new THREE.Vector3(),
+  hl: { left:  { pos: new THREE.Vector3(), prev: new THREE.Vector3(), v: new THREE.Vector3(), ok: false, was: false },
+        right: { pos: new THREE.Vector3(), prev: new THREE.Vector3(), v: new THREE.Vector3(), ok: false, was: false } },
+  sel: { left: false, right: false }, selCtrl: false, barStick: 0, leanLT: 0, leanRT: 0,
   hand: null, handOK: false,
   ctrl: {}, trigPrev: {},
-  hang: false, deskHang: false,
-  airT: 0, crouchT: 0, hangT: 0, clearG: false, crouchG: false, hangG: false
+  lowY: 2, airT: 0, crouchT: 0, clearG: false, crouchG: false
 };
-const highY = () => S.standH * 0.83;
+const highY = () => S.standH * 0.75 + 0.14;   // the plain duck beam
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3(), tmpD = new THREE.Vector3();
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
@@ -231,17 +233,20 @@ function drawHUD() {
   box(ctx, 6, 6, pw - 12, ph - 12, 24, bg, '#7ff', 6);
   ctx.textAlign = 'left'; ctx.fillStyle = '#7ff'; ctx.font = '800 26px system-ui, sans-serif';
   ctx.fillText('SCORE', 36, 48); ctx.fillText('YOU', 36, 214);
-  ctx.textAlign = 'right'; ctx.fillText('STAGE', 990, 48); ctx.fillText('HANG', 990, 150);
+  ctx.textAlign = 'right'; ctx.fillText('STAGE', 990, 48); ctx.fillText('PLANK', 990, 150);
   fancyText(ctx, String(S.score), 36, 128, 80, '#fff36b', '#ff8a1f', 'left');
   fancyText(ctx, String(S.stage + (S.loop ? '+' : '')), 990, 108, 56, '#fff', '#7ff', 'right');
-  fancyText(ctx, S.hangTime.toFixed(1) + 's', 990, 206, 48, '#fff', '#ffb14a', 'right');
+  fancyText(ctx, S.plankTime.toFixed(1) + 's', 990, 206, 48, '#fff', '#ffc21f', 'right');
   if (S.combo > 1) fancyText(ctx, 'COMBO x' + S.combo, 560, 112, 50, '#fff36b', '#ff4d4d');
   box(ctx, 120, 190, 520, 32, 16, 'rgba(255,255,255,.15)', '#1a0033', 3);
   box(ctx, 120, 190, Math.max(0, 520 * S.hp / 100), 32, 16, S.hp > 40 ? '#44ff99' : '#ff4466');
   ctx.font = '700 24px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillStyle = P.footOK ? (P.footEmu ? '#ffcc44' : '#44ff99') : '#ff4466';
-  ctx.fillText(P.footOK ? (P.footEmu ? 'FOOT (ESTIMATED)' : 'FOOT TRACKED') : 'FOOT LOST', 36, 270);
-  ctx.fillStyle = '#fff'; ctx.fillText(`kicks ${S.crates}  pull-ups ${S.pullups}`, 400, 270);
+  const tag = h => { const c = P.ctrl[h]; return !c || !c.ok ? '--' : (c.isHand ? 'HAND' : 'CTRL'); };
+  ctx.fillStyle = '#9ff';
+  ctx.fillText(`L ${tag('left')}  R ${tag('right')}`, 36, 270);
+  ctx.fillStyle = '#fff'; ctx.fillText(`punches ${S.punches}  health ${S.crates}  super orbs ${S.superOrbs + S.superLeft}`, 380, 270);
+  const hint = { putdown: 'CONTROLLERS DOWN', attack: 'DODGE!', pickup: 'GRAB CONTROLLERS', player: 'PUNCH!' }[S.turn];
+  if (hint && S.combo <= 1 && S.phase === 'play') fancyText(ctx, hint, 560, 112, 46, '#fff', '#ff4fb8');
   hud.tex.needsUpdate = true;
 }
 
@@ -391,10 +396,7 @@ function hitBoss(d, big) {
   if (boss.hp <= 0) bossDown();
 }
 
-/* ------------------------------------------------------------------ trigger guides (head / foot lines + side gauges) */
-const footMarker = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10),
-  new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: 0.45, depthWrite: false }));
-footMarker.visible = false; scene.add(footMarker);
+/* ------------------------------------------------------------------ trigger guides (duck / jump lines + side gauges) */
 const barGroup = new THREE.Group(); barGroup.visible = false; scene.add(barGroup);
 function buildBar() { barGroup.visible = false; }   // the real bar is visible through passthrough; only its position is kept
 function distPointSeg(p, a, b) {
@@ -405,29 +407,36 @@ function distPointSeg(p, a, b) {
 
 const guide = new THREE.Group(); world.add(guide); guide.visible = false;
 const gmat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, depthWrite: false });
-const gHeadLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0x33ffff));
-const gFootLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0xff3ca0));
+const gHeadLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0x33ffff));   // duck below this
+const gJumpLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0xff3ca0));   // jump above this
 const headBall = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), gmat(0x33ffff));
-const footBall = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), gmat(0xff3ca0));
-headBall.material.opacity = footBall.material.opacity = 0.95;
+const headBall2 = new THREE.Mesh(headBall.geometry, headBall.material);
+headBall.material.opacity = 0.95;
 const railGeo = new THREE.BoxGeometry(0.015, 2.4, 0.015), railMat = gmat(0x88aacc); railMat.opacity = 0.25;
 const railL = new THREE.Mesh(railGeo, railMat), railR = new THREE.Mesh(railGeo, railMat);
 railL.position.set(-1.45, 1.2, 0); railR.position.set(1.45, 1.2, 0);
-const lblHead = labelSprite('HEAD', '#7ff'), lblFoot = labelSprite('FOOT', '#ff8fc8');
-lblHead.scale.set(0.8, 0.2, 1); lblFoot.scale.set(0.8, 0.2, 1);
-lblHead.position.set(-1.45, 2.55, 0); lblFoot.position.set(1.45, 2.55, 0);
-guide.add(gHeadLine, gFootLine, headBall, footBall, railL, railR, lblHead, lblFoot);
-function buildGuides() {
-  gHeadLine.position.set(0, highY() - 0.14, 0);           // head must be BELOW this to pass a cyan laser
-  gFootLine.position.set(0, S.footRestH + FOOT_CLEAR, 0);  // foot must be ABOVE this to pass a pink laser
-  guide.visible = true;
+const lblDuck = { H: labelSprite('DUCK ▼', '#7ff'), S: labelSprite('SQUAT ▼▼', '#b3c2ff'), P: labelSprite('PLANK ▼▼▼', '#ffe28a') };
+const lblJump = labelSprite('JUMP ▲', '#ff8fc8');
+for (const k in lblDuck) { lblDuck[k].scale.set(0.9, 0.22, 1); guide.add(lblDuck[k]); }
+lblJump.scale.set(0.8, 0.2, 1);
+guide.add(gHeadLine, gJumpLine, headBall, headBall2, railL, railR, lblJump);
+let guideTier = 'H';
+function placeGuideLines() {
+  // the duck line shows the height of the NEXT beam you have to get under (duck, deep squat or plank)
+  let best = -99; guideTier = 'H';
+  for (const L of lasers) if (!L.done && L.type !== 'L' && L.z > best) { best = L.z; guideTier = L.type; }
+  const thr = thrOf(guideTier), tier = LT[guideTier].tier;
+  gHeadLine.position.set(0, thr, 0); gHeadLine.material.color.setHex(LT[guideTier].col);
+  gJumpLine.position.set(0, S.standH + JUMP_RISE, 0);     // head must rise ABOVE this to jump a pink laser
+  for (const k in lblDuck) { lblDuck[k].visible = k === tier; lblDuck[k].position.set(-1.45, thr - 0.18, 0); }
+  lblJump.position.set(1.45, S.standH + JUMP_RISE + 0.2, 0);
 }
+function buildGuides() { placeGuideLines(); guide.visible = true; }
 function updateGuides() {
   if (!guide.visible) return;
-  headBall.position.set(-1.45, P.headL.y, 0);
-  footBall.position.set(1.45, P.footOK ? P.footL.y : S.footRestH + P.footLift, 0);
-  headBall.material.color.setHex(P.headL.y < gHeadLine.position.y ? 0x33ff99 : 0x33ffff);
-  footBall.material.color.setHex(P.clearG ? 0x33ff99 : 0xff3ca0);
+  placeGuideLines();
+  headBall.position.set(-1.45, P.headL.y, 0); headBall2.position.set(1.45, P.headL.y, 0);
+  headBall.material.color.setHex(P.headL.y < thrOf(guideTier) ? 0x33ff99 : (P.clearG ? 0xff8fc8 : 0x33ffff));
 }
 
 /* ------------------------------------------------------------------ room-scan planes (XR) */
@@ -479,20 +488,30 @@ function setPlanesFaint(on) { for (const m of planeMeshes.values()) m.visible = 
 
 /* ------------------------------------------------------------------ lasers (fired from the boss) */
 const lasers = [];
-const COL = { L: 0xff3ca0, H: 0x22e6ff, LH: 0xff8a1f, HH: 0xb057ff };
-const TXT = { L: '▲ JUMP or HANG!', H: '▼ DUCK!', LH: 'HANG ON!!', HH: 'SQUAT & HOLD!' };
-const TXTCOL = { L: '#ff9ccf', H: '#9ff', LH: '#ffc080', HH: '#d8c0ff' };
+// f = your head must drop below this fraction of your standing height; the beam sits 14 cm above that
+const LT = {
+  L:  { col: 0xff3ca0, txt: '▲ JUMP!',         tc: '#ff9ccf', low: true },
+  H:  { col: 0x22e6ff, txt: '▼ DUCK!',         tc: '#9ff',    f: 0.75, tier: 'H' },
+  S:  { col: 0x4d6bff, txt: '▼▼ DEEP SQUAT!',  tc: '#b3c2ff', f: 0.60, tier: 'S' },
+  P:  { col: 0xffc21f, txt: '▼▼▼ PLANK!!',     tc: '#ffe28a', f: 0.38, tier: 'P' },
+  HH: { col: 0xb057ff, txt: 'SQUAT & HOLD!',   tc: '#d8c0ff', f: 0.75, tier: 'H', hold: true },
+  PH: { col: 0xff8a1f, txt: 'PLANK & HOLD!!',  tc: '#ffc080', f: 0.38, tier: 'P', hold: true }
+};
+const thrOf = t => (LT[t].f || 0.75) * S.standH;
+const beamY = t => LT[t].low ? LOW_Y : thrOf(t) + 0.14;
+const isPlank = t => t === 'P' || t === 'PH';
 const gCore = new THREE.BoxGeometry(3.0, 0.05, 0.05);
 const gHalo = new THREE.BoxGeometry(3.0, 0.2, 0.2);
 const gEm = new THREE.BoxGeometry(0.16, 0.3, 0.16);
 
 function spawnLaser(type) {
-  const hold = type === 'LH' || type === 'HH';
+  const d = LT[type], hold = !!d.hold;
   const ph = bossPhase();
-  const dur = Math.min(2.6, 1.2 + 0.15 * S.stage + 0.15 * (ph - 1));
+  const dur = isPlank(type) ? Math.min(4.5, 1.8 + 0.4 * S.stage + 0.4 * (ph - 1) + 0.3 * S.loop)
+                            : Math.min(2.6, 1.2 + 0.15 * S.stage + 0.15 * (ph - 1));
   const len = hold ? S.speed * dur : 0.3;
-  const y = (type === 'L' || type === 'LH') ? LOW_Y : highY();
-  const color = COL[type];
+  const y = beamY(type);
+  const color = d.col;
   const g = new THREE.Group(); const mats = []; const geos = [];
   const mk = (geo, opacity, col) => {
     const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity, depthWrite: false });
@@ -510,60 +529,99 @@ function spawnLaser(type) {
     const pg = new THREE.PlaneGeometry(3.0, len).rotateX(-Math.PI / 2); geos.push(pg);
     const p = mk(pg, 0.12, color); p.position.set(0, y, 0); g.add(p);
   }
-  const sp = labelSprite(TXT[type], TXTCOL[type]);
-  sp.position.set(0, y + ((type === 'L' || type === 'LH') ? 0.75 : 0.6), -len / 2);
+  const sp = labelSprite(d.txt, d.tc);
+  sp.position.set(0, y + (d.low ? 0.75 : 0.5), -len / 2);
   mats.push(sp.material); g.add(sp);
   g.position.z = SPAWN_Z; world.add(g);
-  lasers.push({ g, mats, geos, type, len, z: SPAWN_Z, hit: false, done: false });
+  lasers.push({ g, mats, geos, type, len, z: SPAWN_Z, hit: false, done: false, thr: d.low ? 0 : thrOf(type) });
   S.lastLen = len; S.lastType = type; S.lastWasHold = hold;
   boss.fireT = 0.35;
+  if (isPlank(type)) { callout(hold ? 'PLANK & HOLD!!' : 'GET DOWN!! PLANK!!', '#ffe28a', '#ff8a1f', 1.4); beep(520, 0.5, 'sawtooth', 0.12, 130); }
+  else if (type === 'S') callout('DEEP SQUAT!!', '#b3c2ff', '#4d6bff', 1.0);
 }
 function removeLaser(L) {
   world.remove(L.g);
   L.mats.forEach(m => m.dispose()); L.geos.forEach(x => x.dispose());
 }
+// stage 1: jump + duck; stage 2 adds deep squats; stage 3 adds planks. NEW GAME+ has everything from the start.
 function pickType() {
-  const ph = bossPhase(), r = Math.random();
-  const holds = (ph >= 2 || S.stage >= 2) && !S.lastWasHold;
-  if (holds && r < 0.16) return 'LH';
-  if (holds && r < 0.28) return 'HH';
-  const alt = S.lastType === 'L' ? 'H' : 'L';
-  if (S.lastType === 'L' || S.lastType === 'H') return Math.random() < 0.7 ? alt : S.lastType;
-  return Math.random() < 0.5 ? 'L' : 'H';
+  const ph = bossPhase(), lv = S.stage + 3 * S.loop;
+  const pool = [['L', 3], ['H', lv >= 3 ? 2 : 3]];
+  if (lv >= 2) pool.push(['S', 2]);
+  if (lv >= 3) pool.push(['P', 1.6]);
+  if (!S.lastWasHold && (ph >= 2 || lv >= 2)) pool.push(['HH', 0.9]);
+  if (!S.lastWasHold && lv >= 3 && ph >= 2) pool.push(['PH', 1.1]);
+  const w = pool.map(([t, x]) => {
+    if (isPlank(t) && isPlank(S.lastType)) return 0;          // never two planks back to back
+    return t === S.lastType ? x * 0.4 : x;                     // mostly alternate
+  });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i][0]; }
+  return 'L';
 }
-/* hurtboxes: head (headset) vs high lasers, foot (ankle controller) vs low lasers; z is tunnel space */
+// extra seconds around a laser so you have time to get down into (and back up from) a plank or deep squat
+const getDownT = t => (isPlank(t) ? 1.5 : (t === 'S' ? 0.4 : 0));
+const getUpT = t => (isPlank(t) ? 1.6 : (t === 'S' ? 0.4 : 0));
+/* hurtboxes: everything comes from the headset. Low pink lasers need a jump (head rise);
+   every other beam needs your head below that beam's line. z is tunnel space. */
 const nearZ = (z, L, r) => Math.abs(z - L.z) < L.len / 2 + r;
 function laserHurts(L) {
-  switch (L.type) {
-    case 'L':  return nearZ(P.footL.z, L, FOOT_R) && !(P.clearG || P.hangG);
-    case 'LH': return nearZ(P.footL.z, L, FOOT_R) && !P.hangG;
-    default:   return nearZ(P.headL.z, L, 0.22) && !(P.crouchG && !P.hang);   // H, HH
-  }
+  if (L.type === 'L') return nearZ(P.headL.z, L, BODY_R) && !P.clearG;
+  return nearZ(P.headL.z, L, 0.22) && P.lowY >= L.thr;
 }
 
-/* ------------------------------------------------------------------ health crates (kick them!) + projectiles */
+/* ------------------------------------------------------------------ health crates (lean into them!) + projectiles */
 const crates = [], projs = [];
-const crateGeo = new THREE.BoxGeometry(0.34, 0.34, 0.34);
-const crateHaloGeo = new THREE.BoxGeometry(0.52, 0.52, 0.52);
+const crateGeo = new THREE.BoxGeometry(0.4, 0.4, 0.4);
+const crateHaloGeo = new THREE.BoxGeometry(0.62, 0.62, 0.62);
 const crateEdges = new THREE.EdgesGeometry(crateGeo);
-function makeCrateMesh(hi) {
+const trailGeo = new THREE.BoxGeometry(0.06, 0.06, 2.4);
+function makeCrateMesh(side) {
   const g = new THREE.Group();
   const body = new THREE.Mesh(crateGeo, new THREE.MeshBasicMaterial({ color: 0xffa52b, transparent: true }));
-  const halo = new THREE.Mesh(crateHaloGeo, new THREE.MeshBasicMaterial({ color: 0x44ff99, transparent: true, opacity: 0.25, depthWrite: false }));
+  const halo = new THREE.Mesh(crateHaloGeo, new THREE.MeshBasicMaterial({ color: 0x44ff99, transparent: true, opacity: 0.3, depthWrite: false }));
   const lines = new THREE.LineSegments(crateEdges, new THREE.LineBasicMaterial({ color: 0x5a2a00, transparent: true }));
-  const lab = labelSprite('♥ KICK!', '#9dffbf'); lab.scale.set(0.95, 0.24, 1); lab.position.set(0, 0.42, 0);
-  g.add(body, halo, lines, lab);
-  g.userData.mats = [body.material, halo.material, lines.material, lab.material];
-  g.userData.base = [1, 0.25, 1, 1];
+  const trail = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ color: 0x44ff99, transparent: true, opacity: 0.45, depthWrite: false }));
+  trail.position.z = -1.3;
+  const lab = labelSprite(side < 0 ? '◀ LEAN ♥' : '♥ LEAN ▶', '#9dffbf'); lab.scale.set(1.1, 0.27, 1); lab.position.set(0, 0.5, 0);
+  g.add(body, halo, lines, trail, lab);
+  g.userData.spin = [body, halo, lines];
+  g.userData.mats = [body.material, halo.material, lines.material, trail.material, lab.material];
+  g.userData.base = [1, 0.3, 1, 0.45, 1];
   return g;
 }
-function spawnCrate() {
-  const hi = Math.floor(Math.random() * 3);
-  const y = CRATE_Y[hi] + (Math.random() * 0.06 - 0.03);
-  const v = S.speed * (0.55 + Math.random() * 1.1);   // slower or faster than the lasers
-  const x = Math.random() * 0.8 - 0.4;
-  const g = makeCrateMesh(hi); g.position.set(x, y, CRATE_SPAWN); world.add(g);
-  crates.push({ g, x, y, z: CRATE_SPAWN, v, hi, dead: false });
+// is a laser crossing the player around time t (seconds from now)? keeps crates and lasers from arriving together
+function laserBusyAt(t) {
+  const eta = z => z < LASER_FAST_Z ? (LASER_FAST_Z - z) / (S.speed * LASER_FAST) - LASER_FAST_Z / S.speed : -z / S.speed;
+  for (const L of lasers) {
+    const a = eta(Math.min(0, L.z + L.len / 2)), b = eta(Math.min(0, L.z - L.len / 2 - 0.3));
+    const m = isPlank(L.type) ? 2.2 : (L.type === 'S' ? 1.0 : 0.7);
+    if (t > a - m && t < b + m) return true;
+  }
+  return false;
+}
+function panBeep(side) {
+  if (!actx) return;
+  try {
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    const pn = actx.createStereoPanner ? actx.createStereoPanner() : null;
+    o.type = 'triangle'; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(1500, t + 0.18);
+    g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    if (pn) { pn.pan.value = side; o.connect(g).connect(pn).connect(actx.destination); } else o.connect(g).connect(actx.destination);
+    o.start(t); o.stop(t + 0.26);
+  } catch (e) {}
+}
+function trySpawnCrate() {
+  const v = 7 + Math.random() * 2 + 0.4 * (S.stage - 1);
+  if (laserBusyAt(-SPAWN_Z / v)) return false;
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const x = side * CRATE_X, y = Math.max(0.85, S.standH * 0.62);
+  const g = makeCrateMesh(side); g.position.set(x, y, SPAWN_Z); world.add(g);
+  crates.push({ g, side, x, y, z: SPAWN_Z, v, done: false, got: false });
+  callout(side < 0 ? '◀◀ HEALTH LEFT!' : 'HEALTH RIGHT! ▶▶', '#9dffbf', '#1fbf6a', 0.9);
+  panBeep(side);
+  narr2(side < 0 ? N2.left : N2.right, 1, 0.5);
+  return true;
 }
 function removeCrate(c) {
   world.remove(c.g); c.g.userData.mats.forEach(m => m.dispose());
@@ -574,30 +632,30 @@ function launchProj(g, from, dmg, big, speed) {
   g.position.copy(from);
   const pr = { g, v: dir.multiplyScalar(speed), dmg, big }; projs.push(pr); return pr;
 }
-function kickCrate(c) {
-  c.dead = true;
-  const heal = CRATE_HEAL[c.hi];
-  S.hp = Math.min(100, S.hp + heal); S.crates++; S.score += 50;
-  haptic(S.footHand);
+function grabCrate(c) {
+  c.got = true;
+  S.hp = Math.min(100, S.hp + CRATE_HEAL); S.crates++; S.score += 50;
+  haptic();
   sfx('crate', 0.9, () => { beep(880, 0.08, 'square', 0.1); beep(1320, 0.12, 'triangle', 0.1); });
-  burst(c.g.position.x, c.g.position.y, c.g.position.z, 26, 3.5);
-  callout(pick(['NICE KICK!!', 'HYPER KICK!', 'ORYAAAA!!', 'SUPER KICK!!']), '#9dffbf', '#1fbf6a', 0.9);
-  S.evt = '+' + heal + ' HP'; S.evtT = 1;
-  const i = crates.indexOf(c); if (i >= 0) crates.splice(i, 1);
-  removeCrate(c);
+  burst(c.x, c.y, 0, 30, 4);
+  callout(pick(['BODY SLAM!!', 'HEALTH GET!!', 'ORYAAAA!!', 'NICE GRAB!!']), '#9dffbf', '#1fbf6a', 0.9);
+  S.evt = '+' + CRATE_HEAL + ' HP'; S.evtT = 1;
   narr(N.health, 1, 0.5);
 }
 function updateCrates(dt) {
   for (let i = crates.length - 1; i >= 0; i--) {
     const c = crates[i];
-    c.z += c.v * dt; c.g.position.set(c.x, c.y, c.z); c.g.rotation.y += dt * 1.4;
-    const a = Math.min(1, Math.max(0, (c.z - CRATE_SPAWN) / 2.5));
+    if (c.got) { removeCrate(c); crates.splice(i, 1); continue; }
+    c.z += c.v * dt; c.g.position.set(c.x, c.y, c.z);
+    for (const m of c.g.userData.spin) m.rotation.x += dt * 8;
+    let a = Math.min(1, Math.max(0, (c.z - SPAWN_Z) / 4));
+    if (c.z > 0) a *= Math.max(0, 1 - c.z / 2);
     c.g.userData.mats.forEach((m, k) => { m.opacity = c.g.userData.base[k] * a; });
-    if (S.phase === 'play' && P.footOK) {
-      const dx = S.mode === 'desk' ? 0 : P.footL.x - c.x, dy = P.footL.y - c.y, dz = P.footL.z - c.z;
-      if (Math.sqrt(dx * dx + dy * dy + dz * dz) < KICK_REACH && P.footV.length() > KICK_SPEED) { kickCrate(c); continue; }
+    if (!c.done && c.z >= -0.05) {           // the crate reaches you: were you leaning into its side?
+      c.done = true;
+      if (S.phase === 'play' && (c.side < 0 ? P.leanLT > 0 : P.leanRT > 0)) { grabCrate(c); continue; }
     }
-    if (c.z > 1.8) { removeCrate(c); crates.splice(i, 1); }
+    if (c.z > 2.5) { removeCrate(c); crates.splice(i, 1); }
   }
 }
 function updateProjs(dt) {
@@ -615,42 +673,49 @@ function updateProjs(dt) {
 }
 const orbs = [];
 const orbGeo = new THREE.SphereGeometry(0.16, 16, 12), orbHaloGeo = new THREE.SphereGeometry(0.3, 16, 12);
-function spawnOrb() {
-  const hi = Math.floor(Math.random() * 3);
-  const y = CRATE_Y[hi] + (Math.random() * 0.06 - 0.03);
-  const x = Math.random() * 0.8 - 0.4, z = -0.15 - Math.random() * 0.4;
+function spawnOrb(sup) {
+  const hi = sup ? 1 : Math.floor(Math.random() * 3);
+  const y = S.standH * ORB_Y[hi];
+  const x = P.headL.x + (Math.random() * 0.6 - 0.3), z = P.headL.z - 0.45 - Math.random() * 0.15;
   const g = new THREE.Group();
-  const core = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: 0xe8ffff, transparent: true }));
-  const halo = new THREE.Mesh(orbHaloGeo, new THREE.MeshBasicMaterial({ color: 0x33e6ff, transparent: true, opacity: 0.4, depthWrite: false }));
-  const lab = labelSprite('⚡ KICK!', '#9ff'); lab.scale.set(0.95, 0.24, 1); lab.position.set(0, 0.42, 0);
+  const core = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: sup ? 0xfff3a0 : 0xe8ffff, transparent: true }));
+  const halo = new THREE.Mesh(orbHaloGeo, new THREE.MeshBasicMaterial({ color: sup ? 0xffb14a : 0x33e6ff, transparent: true, opacity: 0.4, depthWrite: false }));
+  const lab = labelSprite(sup ? '★ SUPER PUNCH! ★' : '★ PUNCH!', sup ? '#ffe28a' : '#9ff'); lab.scale.set(sup ? 1.3 : 0.95, sup ? 0.32 : 0.24, 1); lab.position.set(0, sup ? 0.5 : 0.4, 0);
+  if (sup) { core.scale.setScalar(1.5); halo.scale.setScalar(1.5); }
   g.add(core, halo, lab); g.position.set(x, 0, z); world.add(g);
   g.userData.mats = [core.material, halo.material, lab.material]; g.userData.base = [1, 0.4, 1];
-  orbs.push({ g, x, y, z, hi, age: 0 });
+  orbs.push({ g, x, y, z, hi, age: 0, sup: !!sup, dmg: sup ? 20 : ORB_DMG });
+  if (sup) callout('SUPER ORB!! PUNCH IT!!', '#ffe28a', '#ff8a1f', 1.2);
   beep(520 + hi * 160, 0.12, 'triangle', 0.08, 900 + hi * 160);
 }
 function removeOrb(o) { world.remove(o.g); o.g.userData.mats.forEach(m => m.dispose()); }
-function kickOrb(o) {
-  haptic(S.footHand); S.score += 80; S.orbKicks = (S.orbKicks || 0) + 1;
+function punchOrb(o, h) {
+  haptic(h); S.score += 80; S.punches++;
   sfx('crate', 0.9, () => { beep(880, 0.08, 'square', 0.1); beep(1320, 0.12, 'triangle', 0.1); });
-  callout(pick(['SUPER KICK!!', 'ORYAAAA!!', 'HYPER KICK!', 'TAKE THIS!!']), '#9ff', '#2aa7ff', 0.8);
+  if (o.sup) { callout('SUPER ORB ATTACK!!', '#ffe28a', '#ff8a1f', 1.2); narr(N.super, 2); }
+  else callout(pick(['HYPER PUNCH!!', 'TAKE THIS!!', 'SUPER FIST!!', 'ORYAAAA!!']), '#9ff', '#2aa7ff', 0.8);
   const i = orbs.indexOf(o); if (i >= 0) orbs.splice(i, 1);
   o.g.userData.mats.forEach((m, k) => { m.opacity = o.g.userData.base[k]; });
-  const pr = launchProj(o.g, o.g.position.clone(), ORB_DMG, true, 22); pr.orb = true;
+  const pr = launchProj(o.g, o.g.position.clone(), o.dmg, true, 22); pr.orb = true;
   o.g.children.forEach(ch => { if (ch.isSprite) ch.visible = false; });
 }
 function updateOrbs(dt) {
   for (let i = orbs.length - 1; i >= 0; i--) {
     const o = orbs[i]; o.age += dt;
-    const rise = Math.min(1, o.age / 0.5), e = 1 - Math.pow(1 - rise, 3);
-    const bob = o.age > 0.5 ? Math.sin(o.age * 6) * 0.025 : 0;
+    const rise = Math.min(1, o.age / 0.6), e = 1 - Math.pow(1 - rise, 3);
+    const bob = o.age > 0.6 ? Math.sin(o.age * 6) * 0.025 : 0;
     o.g.position.set(o.x, o.y * e + bob, o.z);
     o.g.rotation.y += dt * 3;
     const left = ORB_LIFE - o.age;
     const vis = left < 0.8 ? (Math.sin(o.age * 28) > 0 ? 1 : 0.25) : 1;
     o.g.userData.mats.forEach((m, k) => { m.opacity = o.g.userData.base[k] * vis; });
-    if (S.phase === 'play' && P.footOK && o.age > 0.3) {
-      const dx = S.mode === 'desk' ? 0 : P.footL.x - o.x, dy = P.footL.y - o.g.position.y, dz = P.footL.z - o.z;
-      if (Math.sqrt(dx * dx + dy * dy + dz * dz) < ORB_REACH && P.footV.length() > KICK_SPEED) { kickOrb(o); continue; }
+    if (S.phase === 'play' && o.age > 0.35) {
+      let hit = null;
+      for (const h of ['left', 'right']) {
+        const H = P.hl[h];
+        if (H.ok && H.pos.distanceTo(o.g.position) < PUNCH_REACH + (o.sup ? 0.08 : 0) && H.v.length() > PUNCH_SPEED) { hit = h; break; }
+      }
+      if (hit) { punchOrb(o, hit); continue; }
     }
     if (left <= 0) { burst(o.x, o.g.position.y, o.z, 10, 2); removeOrb(o); orbs.splice(i, 1); }
   }
@@ -662,34 +727,7 @@ function clearHazards() {
   for (const p of projs) { world.remove(p.g); if (p.g.userData.mats) p.g.userData.mats.forEach(m => m.dispose()); } projs.length = 0;
 }
 
-/* ------------------------------------------------------------------ pull-up super attack */
-const PU = { state: 'idle', base: 0, peak: 0, cd: 0 };
-const powerGeo = new THREE.SphereGeometry(0.25, 14, 10), powerHaloGeo = new THREE.SphereGeometry(0.45, 14, 10);
-function pullupStrike() {
-  if (PU.cd > 0 || S.phase !== 'play') return;
-  PU.cd = 1.2; S.pullups++; S.score += 150;
-  const g = new THREE.Group();
-  const core = new THREE.Mesh(powerGeo, new THREE.MeshBasicMaterial({ color: 0xbffcff, transparent: true }));
-  const halo = new THREE.Mesh(powerHaloGeo, new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: 0.35, depthWrite: false }));
-  g.add(core, halo); g.userData.mats = [core.material, halo.material]; world.add(g);
-  launchProj(g, new THREE.Vector3(0, Math.max(1.2, P.headL.y), -0.4), 18, true, 24);
-  narr(N.super, 2); haptic(); beep(300, 0.4, 'sawtooth', 0.14, 1200);
-  callout('SUPER PULL-UP ATTACK!!', '#bffcff', '#2aa7ff', 1.2);
-}
-function updatePullup(dt) {
-  PU.cd = Math.max(0, PU.cd - dt);
-  if (S.mode !== 'xr') return;   // desktop uses the P key
-  if (!P.hang) { PU.state = 'idle'; return; }
-  if (PU.state === 'idle') { PU.state = 'down'; PU.base = P.headL.y; }
-  if (PU.state === 'down') {
-    PU.base = Math.min(PU.base, P.headL.y);
-    if (P.headL.y > PU.base + 0.2) { PU.state = 'up'; PU.peak = P.headL.y; pullupStrike(); }
-  } else if (PU.state === 'up') {
-    PU.peak = Math.max(PU.peak, P.headL.y);
-    if (P.headL.y < PU.peak - 0.12) { PU.state = 'down'; PU.base = P.headL.y; }
-  }
-}
-
+/* ------------------------------------------------------------------ super orbs: earned by holding planks */
 /* ------------------------------------------------------------------ audio: sfx + 80s anime synth music */
 let actx = null, master = null;
 function initAudio() {
@@ -804,8 +842,10 @@ const NARR_TXT = ['Get ready!', "Let's do this!", "It's our turn!", 'Here he com
   "Ooh, that's gotta hurt!", 'Hang in there, champ!', 'Health boost!', 'Super attack!', "Look out, he's getting serious!",
   'Stage clear! On to the next one!', 'Victory is ours!', "Oh no. It's over."];
 const N = { ready: 0, lets: 1, turn: 2, here: 3, great: [4, 5, 6, 7], direct: 8, ouch: 9, hang: 10, health: 11, super: 12, serious: 13, clear: 14, win: 15, over: 16 };
-const VOICE_FILES = { n: ['voice-narrator.mp3', 17], b1: ['voice-boss1.mp3', 9], b2: ['voice-boss2.mp3', 9], b3: ['voice-boss3.mp3', 9] };
-const TTS = { n: { pitch: 0.7, rate: 1.12 }, b1: { pitch: 0.4, rate: 0.9 }, b2: { pitch: 1.6, rate: 0.95 }, b3: { pitch: 0.8, rate: 0.85 } };
+const NARR2_TXT = ['Grab your controllers!', 'Put your controllers down!', 'Punch it!', 'Health on the left!', 'Health on the right!'];
+const N2 = { grab: 0, down: 1, punch: 2, left: 3, right: 4 };
+const VOICE_FILES = { n: ['voice-narrator.mp3', 17], n2: ['voice-narrator-2.mp3', 5], b1: ['voice-boss1.mp3', 9], b2: ['voice-boss2.mp3', 9], b3: ['voice-boss3.mp3', 9] };
+const TTS = { n: { pitch: 0.7, rate: 1.12 }, n2: { pitch: 0.7, rate: 1.12 }, b1: { pitch: 0.4, rate: 0.9 }, b2: { pitch: 1.6, rate: 0.95 }, b3: { pitch: 0.8, rate: 0.85 } };
 const Voice = {
   segs: {}, q: [], busyUntil: 0, loaded: false, status: {},
   async load() {
@@ -871,6 +911,12 @@ function narr(i, prio = 1, chance = 1) {
   S.narrCool = 2.5;
   Voice.play('n', idx, NARR_TXT[idx], prio);
 }
+function narr2(i, prio = 1, chance = 1) {
+  if (Math.random() > chance) return;
+  if (S.narrCool > 0 && prio < 2) return;
+  S.narrCool = 2.5;
+  Voice.play('n2', i, NARR2_TXT[i], prio);
+}
 const BV = { intro: [0], attack: [1, 2], hit: [3, 4], phit: [5, 6], death: [7], win: [8] };
 function bossVoice(kind, prio = 1) {
   if (!boss.def) return;
@@ -884,15 +930,21 @@ flash.renderOrder = 1000; camera.add(flash);
 let flashT = 0;
 
 /* ------------------------------------------------------------------ keyboard (desktop sim) */
-const K = {}; let jumpT = -1, baseY = 1.7, kickT = -1, kickH = 0.5;
+const K = {}; let jumpT = -1, baseY = 1.7, punchT = -1, deskLean = 0;
+const punchTo = new THREE.Vector3();
+function deskPunch(hi) {
+  if (punchT >= 0) return;
+  const o = orbs.filter(q => q.hi === hi).sort((a, b) => b.age - a.age)[0];
+  if (o) punchTo.set(o.x, o.y, o.z); else punchTo.set(0.15 + deskLean, S.standH * ORB_Y[hi], -0.55);
+  punchT = 0;
+}
 addEventListener('keydown', e => {
   K[e.code] = true;
   if (S.mode !== 'desk') return;
   if (e.code === 'Space') { e.preventDefault(); if (jumpT < 0) jumpT = 0; }
-  if (e.code === 'Digit1') { kickT = 0; kickH = CRATE_Y[0]; }
-  if (e.code === 'Digit2') { kickT = 0; kickH = CRATE_Y[1]; }
-  if (e.code === 'Digit3') { kickT = 0; kickH = CRATE_Y[2]; }
-  if (e.code === 'KeyP' && P.deskHang) pullupStrike();
+  if (e.code === 'Digit1') deskPunch(0);
+  if (e.code === 'Digit2') deskPunch(1);
+  if (e.code === 'Digit3') deskPunch(2);
   if (e.code === 'KeyR' && (S.phase === 'over' || S.phase === 'victory')) restart(S.phase === 'victory');
 });
 addEventListener('keyup', e => { K[e.code] = false; });
@@ -906,69 +958,73 @@ function sampleXR(frame) {
   updatePlanes(frame);
   for (const src of session.inputSources) {
     const h = src.handedness;
-    if (!src.gripSpace || !src.gamepad || !h || h === 'none') continue;
-    const pose = frame.getPose(src.gripSpace, ref);
-    const trig = !!(src.gamepad.buttons[0] && src.gamepad.buttons[0].pressed);
-    const prev = !!P.trigPrev[h]; P.trigPrev[h] = trig;
+    if (!h || h === 'none') continue;
+    let pose = null;
+    try {
+      if (src.gripSpace) pose = frame.getPose(src.gripSpace, ref);
+      if (!pose && src.hand && frame.getJointPose) { const j = src.hand.get('wrist'); if (j) pose = frame.getJointPose(j, ref); }
+    } catch (e) {}
+    // an "emulated" pose means tracking is lost and the Quest is guessing: never trust it
     P.ctrl[h] = {
       pos: pose ? new THREE.Vector3(pose.transform.position.x, pose.transform.position.y, pose.transform.position.z) : null,
-      ok: !!pose, emu: !!pose && pose.emulatedPosition, trig, trigEdge: trig && !prev
+      ok: !!pose && !pose.emulatedPosition, isHand: !!src.hand
     };
   }
-  const fh = S.footHand, hh = fh ? (fh === 'left' ? 'right' : 'left') : null;
-  P.foot = fh && P.ctrl[fh] && P.ctrl[fh].pos ? P.ctrl[fh] : null;
-  P.hand = hh && P.ctrl[hh] && P.ctrl[hh].pos ? P.ctrl[hh] : null;
 }
 function sampleDesk(dt) {
-  const crouch = K.KeyC || K.ArrowDown;
-  baseY += ((crouch ? 1.0 : S.standH) - baseY) * Math.min(1, dt * 14);
+  const tgtY = K.KeyX ? 0.5 : (K.KeyV ? 0.92 : (K.KeyC || K.ArrowDown ? 1.15 : S.standH));
+  baseY += (tgtY - baseY) * Math.min(1, dt * 14);
   let jy = 0;
   if (jumpT >= 0) { jumpT += dt; const u = jumpT / 0.55; if (u >= 1) jumpT = -1; else jy = 0.32 * 4 * u * (1 - u); }
-  P.deskHang = !!(K.KeyH || K.ArrowUp);
-  P.head.set(0, baseY + jy, 0);
-  let fy = S.footRestH + jy + (P.deskHang ? 0.5 : 0), fz = 0;
-  if (kickT >= 0) { kickT += dt; const u = kickT / 0.4; if (u >= 1) kickT = -1; else { fy = kickH; fz = 0.3 - 1.2 * u; } }
-  P.foot = { pos: new THREE.Vector3(0, fy, fz), ok: true, emu: false };
-  P.hand = null;
+  const lean = (K.KeyA || K.ArrowLeft ? -0.3 : 0) + (K.KeyD || K.ArrowRight ? 0.3 : 0);
+  deskLean += (lean - deskLean) * Math.min(1, dt * 12);
+  P.head.set(deskLean, baseY + jy, 0);
+  const hy = P.head.y - 0.45;
+  const rp = new THREE.Vector3(0.18 + deskLean, hy, -0.25);
+  if (punchT >= 0) { punchT += dt; const u = punchT / 0.22; if (u >= 1) punchT = -1; else rp.lerp(punchTo, Math.sin(Math.PI * u)); }
+  P.ctrl = { left: { pos: new THREE.Vector3(-0.18 + deskLean, hy, -0.25), ok: true, isHand: false }, right: { pos: rp, ok: true, isHand: false } };
   camera.position.copy(P.head);
 }
 function samplePlayer(frame, dt) {
   world.updateMatrixWorld(true);
   if (S.mode === 'xr') sampleXR(frame); else sampleDesk(dt);
-
   P.headL.copy(P.head); world.worldToLocal(P.headL);
-  P.footOK = !!(P.foot && P.foot.ok); P.footEmu = !!(P.foot && P.foot.emu);
-  if (P.foot) { P.footL.copy(P.foot.pos); world.worldToLocal(P.footL); }
-  else P.footL.set(P.headL.x, 0, P.headL.z);
-  // foot speed (for kicks)
-  if (P.footOK && P.prevFootValid) P.footV.subVectors(P.footL, P.prevFoot).divideScalar(Math.max(dt, 0.001));
-  else P.footV.set(0, 0, 0);
-  P.prevFoot.copy(P.footL); P.prevFootValid = P.footOK;
-  // if the foot controller drops out of tracking, fall back to head rise so the game keeps going
-  const headRise = Math.max(0, P.headL.y - S.standH);
-  P.footLift = P.footOK ? P.footL.y - S.footRestH : headRise;
-  const lifted = P.footLift > FOOT_CLEAR || headRise > HEAD_ASSIST;
-  if (!P.footOK) P.footL.z = P.headL.z;
 
-  if (S.mode === 'xr') {
-    P.handOK = !!(P.hand && P.hand.ok);
-    P.hang = !!(S.barA && S.barB && P.handOK &&
-      distPointSeg(P.hand.pos, S.barA, S.barB) < 0.40 &&       // hand is on the bar
-      P.hand.pos.y > P.head.y + 0.05 &&                          // and above your head
-      (!P.footOK || P.footLift > 0.04));                         // and your feet are really off the floor
-  } else P.hang = P.deskHang;
+  // hands / controllers in tunnel space, with speed (for punches)
+  for (const h of ['left', 'right']) {
+    const H = P.hl[h], c = P.ctrl[h];
+    H.ok = !!(c && c.ok && c.pos);
+    if (H.ok) {
+      H.pos.copy(c.pos); world.worldToLocal(H.pos);
+      if (H.was) H.v.subVectors(H.pos, H.prev).divideScalar(Math.max(dt, 0.001)); else H.v.set(0, 0, 0);
+      H.prev.copy(H.pos);
+    } else H.v.set(0, 0, 0);
+    H.was = H.ok;
+  }
 
+  // jumping = your head rising above your standing height; ducking = your head dropping below the duck line
+  const headRise = P.headL.y - S.standH;
+  P.vy = P.prevHY === undefined ? 0 : (P.headL.y - P.prevHY) / Math.max(dt, 0.001); P.prevHY = P.headL.y;
+  const lifted = headRise > JUMP_RISE;
   const crouched = P.headL.y < highY() - 0.14;
+
+  // the lowest your head has been very recently (a 1 m/s rise allowance forgives tiny bobs as a beam passes)
+  P.lowY = Math.min(P.headL.y, P.lowY + dt * 1.0);
+  if (S.phase === 'play' && P.headL.y < thrOf('P')) S.plankTime += dt;
+
   P.airT = lifted ? 0.35 : Math.max(0, P.airT - dt);
   P.crouchT = crouched ? 0.10 : Math.max(0, P.crouchT - dt);
-  P.hangT = P.hang ? 0.30 : Math.max(0, P.hangT - dt);
-  P.clearG = P.airT > 0; P.crouchG = P.crouchT > 0; P.hangG = P.hangT > 0;
+  P.clearG = P.airT > 0; P.crouchG = P.crouchT > 0;
 
-  // foot marker follows the real ankle controller: gold when moving fast enough to break a crate
-  if (P.foot && S.mode === 'xr') {
-    footMarker.visible = true; footMarker.position.copy(P.foot.pos);
-    footMarker.material.color.setHex(S.hitFlashT > 0 ? 0xff3344 : (P.footV.length() > KICK_SPEED ? 0xffe14a : (P.footOK ? 0x33ffff : 0xffaa00)));
-  } else footMarker.visible = false;
+  // leaning (for health crates), measured from where you usually stand
+  const rel = P.headL.x - S.cx;
+  P.leanLT = rel < -LEAN_NEED ? 0.15 : Math.max(0, P.leanLT - dt);
+  P.leanRT = rel > LEAN_NEED ? 0.15 : Math.max(0, P.leanRT - dt);
+  // slowly re-centre standing height and centre line, so small drifts don't trigger jumps or leans
+  if (S.phase === 'play' || S.phase === 'intro') {
+    if (!crouched && Math.abs(headRise) < 0.05 && Math.abs(P.vy) < 0.1) S.standH += (P.headL.y - S.standH) * Math.min(1, dt * 0.3);
+    if (!crates.length) S.cx += (P.headL.x - S.cx) * Math.min(1, dt * 0.4);
+  }
   if (S.hitFlashT > 0) S.hitFlashT -= dt;
   updateGuides();
 }
@@ -977,7 +1033,7 @@ function samplePlayer(frame, dt) {
 function setPhase(p) { S.phase = p; S.needMsg = true; }
 function resetRun() {
   Object.assign(S, { t: 0, stage: 1, lastPh: 0, speed: 3, hp: 100, score: 0, combo: 0, invuln: 0, jumps: 0, ducks: 0,
-    hangs: 0, hangTime: 0, hits: 0, crates: 0, pullups: 0, orbHits: 0, orbKicks: 0, turn: 'attack', waveLeft: 0, orbsLeft: 0, turnT: 0, narrCool: 0, spawnTimer: 2, crateTimer: 4, lastLen: 0.3,
+    squats: 0, planks: 0, plankTime: 0, hits: 0, crates: 0, orbHits: 0, punches: 0, endT: 0, cx: 0, superOrbs: 0, superLeft: 0, nextType: null, turn: 'putdown', waveLeft: 0, orbsLeft: 0, turnT: 0, narrCool: 0, spawnTimer: 2, crateTimer: 4, lastLen: 0.3,
     lastType: null, lastWasHold: false, evt: '', evtT: 0 });
   clearHazards(); Music.setLevel(1);
 }
@@ -996,16 +1052,12 @@ function startStage(n) {
   Music.setLevel(n);
 }
 function placeWorld() {
-  // tunnel runs perpendicular to the marked bar; origin is where you stand under it
-  const A = S.barA, B = S.barB;
-  const ax = tmpA.set(B.x - A.x, 0, B.z - A.z); const len2 = Math.max(0.01, ax.length()); ax.normalize();
-  const perp = tmpB.set(-ax.z, 0, ax.x);
-  camera.getWorldDirection(tmpC); tmpC.y = 0; tmpC.normalize();
-  if (perp.dot(tmpC) < 0) perp.negate();
-  const head = P.head;
-  const tt = Math.max(0, Math.min(len2, (head.x - A.x) * ax.x + (head.z - A.z) * ax.z));
-  world.position.set(A.x + ax.x * tt, S.floorY, A.z + ax.z * tt);
-  world.rotation.y = Math.atan2(-perp.x, -perp.z);
+  // the tunnel runs the way you are facing; its origin is the floor under your head
+  camera.getWorldDirection(tmpC); tmpC.y = 0;
+  if (tmpC.lengthSq() < 1e-4) tmpC.set(0, 0, -1);
+  tmpC.normalize();
+  world.position.set(P.head.x, S.floorY, P.head.z);
+  world.rotation.y = Math.atan2(-tmpC.x, -tmpC.z);
   world.updateMatrixWorld(true);
 }
 function hitLaser(L) {
@@ -1018,14 +1070,15 @@ function hitLaser(L) {
   if (S.hp <= 0) gameOver();
 }
 function cleanPass(L) {
-  const hold = L.type === 'LH' || L.type === 'HH';
-  S.score += Math.round((hold ? 150 : 100) * (1 + Math.min(S.combo, 9) * 0.1));
+  const hold = !!LT[L.type].hold;
+  S.score += Math.round((isPlank(L.type) ? 250 : (hold ? 150 : (L.type === 'S' ? 130 : 100))) * (1 + Math.min(S.combo, 9) * 0.1));
   S.combo++;
-  if (L.type === 'L') { if (P.hangG) S.hangs++; else S.jumps++; }
-  else if (L.type === 'LH') S.hangs++;
+  if (L.type === 'L') S.jumps++;
+  else if (isPlank(L.type)) { S.planks++; S.superOrbs++; callout('SUPER ORB CHARGED!!', '#ffe28a', '#ff8a1f', 1.1); }
+  else if (L.type === 'S') S.squats++;
   else S.ducks++;
   beep(660 + Math.min(S.combo, 10) * 40, 0.12, 'triangle', 0.1);
-  sfx(L.type === 'H' || L.type === 'HH' ? 'duck' : 'jump', 0.7);
+  sfx(L.type === 'L' ? 'jump' : 'duck', 0.7);
   narr(N.great, 1, 0.45);
   if (S.combo > 0 && S.combo % 5 === 0) callout('COMBO x' + S.combo + '!!', '#fff36b', '#ff4d4d', 0.9);
 }
@@ -1046,7 +1099,7 @@ function gameOver() {
   showMsg('GAME OVER!!', [
     `Stage ${S.stage} vs ${boss.def.name}`,
     `Score ${S.score}   (best ${best})`,
-    `${S.jumps} jumps · ${S.ducks} ducks · ${S.hangs} hangs · ${S.crates} kicks · ${S.pullups} pull-ups`,
+    `${S.jumps} jumps · ${S.ducks} ducks · ${S.squats} squats · ${S.planks} planks (${S.plankTime.toFixed(0)}s) · ${S.punches} punches`,
     S.mode === 'xr' ? 'Press a trigger to go again' : 'Press R to go again'
   ], '#ff9a9a');
   S.needMsg = false;
@@ -1058,14 +1111,16 @@ function victory() {
   showMsg('YOU WIN!!', [
     'ALL THREE BOSSES DEFEATED!',
     `Score ${S.score}   (best ${best})`,
-    `${S.jumps} jumps · ${S.ducks} ducks · ${S.hangs} hangs · ${S.crates} kicks · ${S.pullups} pull-ups`,
+    `${S.jumps} jumps · ${S.ducks} ducks · ${S.squats} squats · ${S.planks} planks (${S.plankTime.toFixed(0)}s) · ${S.punches} punches`,
     S.mode === 'xr' ? 'Trigger for NEW GAME+ (tougher bosses)' : 'Press R for NEW GAME+'
   ], '#fff36b');
   S.needMsg = false;
   [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => setTimeout(() => beep(f, 0.2, 'square', 0.1), i * 140));
 }
 
-const edge = h => P.ctrl[h] && P.ctrl[h].trigEdge;
+const edge = h => P.sel[h];
+const anyEdge = () => P.sel.left || P.sel.right;
+const edgeHand = () => (P.sel.left ? 'left' : (P.sel.right ? 'right' : null));
 const otherHand = h => (h === 'left' ? 'right' : 'left');
 
 function step(dt) {
@@ -1077,51 +1132,19 @@ function step(dt) {
   switch (S.phase) {
     case 'scan': {
       const lines = S.planeSupport
-        ? ['Walk and look around: floor, walls, the bar.', `Surfaces found: ${S.planeCount}`, 'Press any trigger when the floor is outlined.']
+        ? ['Walk and look around the floor and walls.', `Surfaces found: ${S.planeCount}`, 'Press any trigger when the floor is outlined.']
         : ['Room surfaces are not available in this browser.', 'The Guardian floor will be used instead.', 'Press any trigger to continue.'];
       if (S.needMsg) { showMsg('SCAN YOUR ROOM', lines); S.needMsg = false; S.planeShown = S.planeCount; }
       else if (S.planeShown !== S.planeCount) { drawMsg('SCAN YOUR ROOM', lines); S.planeShown = S.planeCount; }
-      if (edge('left') || edge('right')) { beep(520, 0.12, 'triangle'); setPhase('pickFoot'); }
-      break;
-    }
-    case 'pickFoot': {
-      if (S.needMsg) { showMsg('FOOT CONTROLLER', ['Pick the controller that goes on your ANKLE.', 'Press its TRIGGER now, then strap it on.']); S.needMsg = false; }
-      for (const h of ['left', 'right']) if (edge(h)) { S.footHand = h; beep(600, 0.12, 'triangle'); setPhase('stand'); break; }
+      if (anyEdge()) { beep(520, 0.12, 'triangle'); setPhase('stand'); }
       break;
     }
     case 'stand': {
-      const hh = otherHand(S.footHand);
-      if (S.needMsg) { showMsg('STAND TALL', ['Ankle controller on, both feet flat, under your bar.', 'Press the trigger on your HAND controller.']); S.needMsg = false; }
-      if (edge(hh)) {
-        if (!(P.ctrl[S.footHand] && P.ctrl[S.footHand].ok)) { drawMsg('CAN\'T SEE FOOT', ['Look down at the ankle controller', 'so the headset can see it, then trigger again.'], '#ffaa44'); beep(200, 0.2, 'square'); }
-        else {
-          S.standH = Math.min(2.2, Math.max(1.2, P.head.y - S.floorY));
-          S.footRestH = P.ctrl[S.footHand].pos.y - S.floorY;
-          beep(640, 0.12, 'triangle'); setPhase('barA');
-        }
+      if (S.needMsg) { showMsg('FACE THE BOSS', ['Stand tall, facing open floor: the boss appears that way.', 'You need about 2 m clear in front to drop into a plank.', 'Pull a trigger to measure your height and start.']); S.needMsg = false; }
+      if (anyEdge()) {
+        S.standH = Math.min(2.2, Math.max(1.2, P.head.y - S.floorY));
+        placeWorld(); setPlanesFaint(false); beep(880, 0.2, 'triangle'); startCountdown();
       }
-      break;
-    }
-    case 'barA': {
-      const hh = otherHand(S.footHand);
-      if (S.needMsg) { showMsg('MARK THE BAR 1/2', ['Touch one END of your pull-up bar', 'with the hand controller, then press its trigger.']); S.needMsg = false; }
-      if (edge(hh) && P.ctrl[hh].pos) { S.barA = P.ctrl[hh].pos.clone(); beep(700, 0.12, 'triangle'); haptic(hh); setPhase('barB'); }
-      break;
-    }
-    case 'barB': {
-      const hh = otherHand(S.footHand);
-      if (S.needMsg) { showMsg('MARK THE BAR 2/2', ['Now touch the OTHER end and press the trigger.']); S.needMsg = false; }
-      if (edge(hh) && P.ctrl[hh].pos) {
-        const B = P.ctrl[hh].pos;
-        if (B.distanceTo(S.barA) < 0.4) { drawMsg('TOO CLOSE', ['Touch the far end of the bar.'], '#ffaa44'); beep(200, 0.2, 'square'); }
-        else { S.barB = B.clone(); buildBar(S.barA, S.barB); beep(780, 0.12, 'triangle'); haptic(hh); setPhase('facing'); }
-      }
-      break;
-    }
-    case 'facing': {
-      const hh = otherHand(S.footHand);
-      if (S.needMsg) { showMsg('FACE THE BOSS', ['Stand under the bar, looking down the room', 'where the boss should appear. Trigger.']); S.needMsg = false; }
-      if (edge(hh)) { placeWorld(); setPlanesFaint(false); beep(880, 0.2, 'triangle'); startCountdown(); }
       break;
     }
     case 'countdown': {
@@ -1134,7 +1157,7 @@ function step(dt) {
     case 'intro': {
       S.introT -= dt;
       if (S.hudT <= 0) { drawHUD(); S.hudT = 0.12; } S.hudT -= dt;
-      if (S.introT <= 0) { S.phase = 'play'; S.needMsg = false; beginAttack(); }
+      if (S.introT <= 0) { S.phase = 'play'; S.needMsg = false; beginPutdown(); }
       break;
     }
     case 'play': playStep(dt); break;
@@ -1158,18 +1181,31 @@ function step(dt) {
   }
 }
 
+function beginPutdown() {
+  S.turn = 'putdown'; S.turnT = 0;
+  callout('PUT YOUR CONTROLLERS DOWN!', '#ffb14a', '#ff2d95', 1.6);
+  narr2(N2.down, 2);
+}
 function beginAttack() {
-  S.turn = 'attack'; S.turnT = 0; S.spawnTimer = 1.2; S.crateTimer = 3;
+  S.turn = 'attack'; S.turnT = 0; S.endT = 0; S.spawnTimer = 1.2; S.crateTimer = 2.5 + Math.random() * 2;
   S.waveLeft = 4 + S.stage + (bossPhase() - 1) + Math.min(S.loop, 2);
   callout('INCOMING!!', '#ff9ccf', '#ff2d95', 1.0);
   bossVoice('attack', 2);
   if (S.hp < 35) narr(N.hang, 2, 0.7); else narr(N.here, 2, 0.5);
 }
+function beginPickup() {
+  S.turn = 'pickup'; S.turnT = 0;
+  callout('OUR TURN!! GRAB CONTROLLERS!', '#9ff', '#2aa7ff', 1.8);
+  narr(N.turn, 3); narr2(N2.grab, 2);
+  if (S.mode === 'xr') showMsg('GRAB YOUR CONTROLLERS!', ['Pull a trigger when you are ready to punch.'], '#9ff');
+}
 function beginPlayer() {
-  S.turn = 'player'; S.turnT = 0; S.orbTimer = 1.4;
+  hideMsg();
+  S.turn = 'player'; S.turnT = 0; S.endT = 0; S.orbTimer = 0.6;
   S.orbsLeft = 5 + Math.min(S.stage, 3) + Math.min(S.loop, 2);
-  callout("IT'S OUR TURN!! KICK THE ORBS!", '#9ff', '#2aa7ff', 1.8);
-  narr(N.turn, 3);
+  S.superLeft = S.superOrbs; S.superOrbs = 0;
+  callout('PUNCH THE ORBS!!', '#9ff', '#2aa7ff', 1.2);
+  narr2(N2.punch, 2);
 }
 function playStep(dt) {
   S.t += dt; S.narrCool = Math.max(0, S.narrCool - dt);
@@ -1180,24 +1216,35 @@ function playStep(dt) {
     S.lastPh = ph;
   }
   S.speed = Math.min(5.2, 2.8 + 0.35 * (S.stage - 1) + 0.3 * (ph - 1) + 0.4 * S.loop);
-  if (P.hang) S.hangTime += dt;
-  updatePullup(dt);
 
-  if (S.turn === 'attack') {
+  S.turnT += dt;
+  if (S.turn === 'putdown') {
+    // move on once both hands show up as tracked hands (controllers down), or after a few seconds
+    const freed = S.mode !== 'xr' || ['left', 'right'].every(h => !P.ctrl[h] || P.ctrl[h].isHand);
+    if ((freed && S.turnT > 1.2) || S.turnT > (S.mode === 'xr' ? PUTDOWN_T : 1)) beginAttack();
+  } else if (S.turn === 'attack') {
     S.spawnTimer -= dt;
     if (S.waveLeft > 0 && S.spawnTimer <= 0) {
-      spawnLaser(pickType()); S.waveLeft--;
+      spawnLaser(S.nextType || pickType()); S.waveLeft--;
       const L = lasers[lasers.length - 1];
-      const gap = Math.max(2.6, 4.4 - 0.3 * (S.stage - 1) - 0.3 * (ph - 1)) + Math.random() * 1.2 + (L.type === 'LH' || L.type === 'HH' ? 2.5 : 0);
-      S.spawnTimer = (L.len + gap) / S.speed;
+      S.nextType = pickType();
+      const gap = Math.max(2.6, 4.4 - 0.3 * (S.stage - 1) - 0.3 * (ph - 1)) + Math.random() * 1.2 + (LT[L.type].hold ? 2.5 : 0);
+      S.spawnTimer = (L.len + gap) / S.speed + getUpT(L.type) + (S.waveLeft > 0 ? getDownT(S.nextType) : 0);
     }
     S.crateTimer -= dt;
-    if (S.waveLeft > 2 && S.crateTimer <= 0) { spawnCrate(); S.crateTimer = (S.hp < 50 ? 3 : 6) + Math.random() * 3; }
-    if (S.waveLeft <= 0 && lasers.length === 0) { S.turnT += dt; if (S.turnT > 0.6) beginPlayer(); }
+    if ((S.waveLeft > 0 || lasers.length > 1) && S.crateTimer <= 0) {
+      S.crateTimer = trySpawnCrate() ? (S.hp < 60 ? 4 : 7) + Math.random() * 3 : 0.4;
+    }
+    if (S.waveLeft <= 0 && lasers.length === 0 && crates.length === 0) { S.endT += dt; if (S.endT > 0.6) beginPickup(); }
+  } else if (S.turn === 'pickup') {
+    if (S.turnT > 1.0 && (P.selCtrl || S.turnT > (S.mode === 'xr' ? PICKUP_T : 1.2))) beginPlayer();
   } else {
     S.orbTimer -= dt;
-    if (S.orbsLeft > 0 && S.orbTimer <= 0) { spawnOrb(); S.orbsLeft--; S.orbTimer = 1.0 + Math.random() * 0.8; }
-    if (S.orbsLeft <= 0 && orbs.length === 0 && projs.length === 0) { S.turnT += dt; if (S.turnT > 0.9 && S.phase === 'play') beginAttack(); }
+    if ((S.orbsLeft > 0 || S.superLeft > 0) && S.orbTimer <= 0) {
+      if (S.superLeft > 0) { spawnOrb(true); S.superLeft--; } else { spawnOrb(false); S.orbsLeft--; }
+      S.orbTimer = 1.0 + Math.random() * 0.8;
+    }
+    if (S.orbsLeft <= 0 && S.superLeft <= 0 && orbs.length === 0 && projs.length === 0) { S.endT += dt; if (S.endT > 0.9 && S.phase === 'play') beginPutdown(); }
   }
 
   for (let i = lasers.length - 1; i >= 0; i--) {
@@ -1233,9 +1280,13 @@ btnMR.onclick = async () => {
   try {
     const session = await navigator.xr.requestSession('immersive-ar', {
       requiredFeatures: ['local-floor'],
-      optionalFeatures: ['plane-detection']
+      optionalFeatures: ['plane-detection', 'hand-tracking']
     });
     session.addEventListener('end', () => location.reload());
+    session.addEventListener('selectstart', e => {
+      const src = e.inputSource, h = src && src.handedness;
+      if (h === 'left' || h === 'right') { P.sel[h] = true; if (!src.hand) P.selCtrl = true; }
+    });
     await renderer.xr.setSession(session);
     S.mode = 'xr'; ui.style.display = 'none';
     setPhase('scan');
@@ -1244,9 +1295,7 @@ btnMR.onclick = async () => {
 btnDesk.onclick = () => {
   initAudio();
   S.mode = 'desk'; ui.style.display = 'none';
-  S.standH = 1.7; S.footRestH = 0.1; baseY = 1.7;
-  S.barA = new THREE.Vector3(-1.2, 2.2, -0.3); S.barB = new THREE.Vector3(1.2, 2.2, -0.3);
-  buildBar(S.barA, S.barB);
+  S.standH = 1.7; baseY = 1.7;
   world.position.set(0, 0, 0); world.rotation.y = 0;
   camera.position.set(0, 1.7, 0);
   startCountdown();
@@ -1256,7 +1305,7 @@ let last = 0;
 renderer.setAnimationLoop((time, frame) => {
   const dt = Math.min(0.05, Math.max(0, (time - last) / 1000)); last = time;
   if (S.mode) {
-    try { samplePlayer(frame, dt); step(dt); }
+    try { samplePlayer(frame, dt); step(dt); P.sel.left = P.sel.right = false; P.selCtrl = false; }
     catch (e) {   // never let one bad frame kill the session
       console.error(e);
       if (!S.errShown) { S.errShown = true; try { showMsg('OOPS', ['Something glitched: ' + String(e.message).slice(0, 60), 'The game is carrying on.'], '#ffaa44'); } catch (e2) {} }
