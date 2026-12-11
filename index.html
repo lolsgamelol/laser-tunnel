@@ -4,42 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HYPER LASER TUNNEL — レーザー・トンネル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;color:#fff;font-family:"Arial Black",Impact,system-ui,sans-serif;
-    background:linear-gradient(#12062e 0%,#3a0a5c 38%,#ff2d95 70%,#ffb400 100%)}
+  html,body{margin:0;height:100%;overflow:hidden;color:#e6f4ff;font-family:"Rajdhani",system-ui,sans-serif;
+    background:radial-gradient(ellipse 120% 80% at 50% 38%,#10213a 0%,#070d18 55%,#03060c 100%)}
   body:before{content:"";position:fixed;inset:auto 0 0 0;height:42%;
-    background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 70px),repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 2px,transparent 2px 44px);
-    transform:perspective(300px) rotateX(55deg);transform-origin:bottom;opacity:.5}
+    background:repeating-linear-gradient(90deg,rgba(95,212,255,.16) 0 1px,transparent 1px 80px),repeating-linear-gradient(0deg,rgba(95,212,255,.16) 0 1px,transparent 1px 50px);
+    transform:perspective(300px) rotateX(58deg);transform-origin:bottom;opacity:.55}
+  body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
   #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:5}
-  h1{margin:0;font-size:clamp(34px,8vw,78px);font-style:italic;letter-spacing:.04em;color:#fff36b;
-     -webkit-text-stroke:3px #1a0033;text-shadow:0 0 0 #ff2d95,4px 4px 0 #ff2d95,8px 8px 0 #1a0033,0 0 28px #ff2d95}
-  h2{margin:0;font-size:clamp(14px,3vw,22px);letter-spacing:.35em;color:#7ff;text-shadow:2px 2px 0 #1a0033}
-  .jp{font-size:clamp(18px,4vw,30px);color:#fff;text-shadow:2px 2px 0 #1a0033;letter-spacing:.2em}
-  button{font:900 22px "Arial Black",Impact,system-ui;font-style:italic;padding:16px 34px;border-radius:6px;border:4px solid #1a0033;
-    background:linear-gradient(#fff36b,#ff8a1f);color:#1a0033;cursor:pointer;box-shadow:5px 5px 0 #ff2d95}
-  button.alt{background:linear-gradient(#bfe9ff,#6aa8ff);box-shadow:5px 5px 0 #1a0033}
-  button:disabled{opacity:.45;cursor:default}
-  p{max-width:680px;color:#fff;line-height:1.5;margin:0;font-family:system-ui,sans-serif;font-weight:600;text-shadow:1px 1px 0 #1a0033}
-  .warn{color:#ffe;font-size:13px;opacity:.9}
-  .keys{font-size:13px;color:#ffe;font-family:system-ui,sans-serif;font-weight:600;text-shadow:1px 1px 0 #1a0033}
-  b{color:#fff36b}
+  h1{margin:0;font-family:"Orbitron",system-ui,sans-serif;font-weight:900;font-size:clamp(30px,7vw,70px);letter-spacing:.08em;color:#e6f4ff;
+     text-shadow:0 0 18px rgba(95,212,255,.75),0 0 2px #fff}
+  h2{margin:0;font-family:"Orbitron",system-ui,sans-serif;font-weight:600;font-size:clamp(12px,2.4vw,18px);letter-spacing:.45em;color:#5fd4ff}
+  .jp{font-size:clamp(16px,3.4vw,26px);color:#9fb8cc;letter-spacing:.35em}
+  button{font:800 18px "Orbitron",system-ui,sans-serif;letter-spacing:.12em;padding:15px 32px;border-radius:2px;border:1px solid #5fd4ff;
+    background:linear-gradient(rgba(95,212,255,.22),rgba(95,212,255,.06));color:#e6f4ff;cursor:pointer;
+    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:inset 0 0 18px rgba(95,212,255,.25)}
+  button.alt{border-color:#ffb547;background:linear-gradient(rgba(255,181,71,.2),rgba(255,181,71,.05))}
+  button:disabled{opacity:.4;cursor:default}
+  p{max-width:700px;color:#c9dcec;line-height:1.5;margin:0;font-size:17px;font-weight:600}
+  .warn{color:#9fb8cc;font-size:14px;opacity:.9}
+  .keys{font-size:14px;color:#9fb8cc;font-weight:600}
+  b{color:#e6f4ff}
 </style>
 </head>
 <body>
 <div id="ui">
-  <h2>★ 80s ANIME FITNESS FIGHT ★</h2>
+  <h2>MIXED REALITY // COMBAT FITNESS</h2>
   <h1>HYPER LASER TUNNEL</h1>
   <div class="jp">レーザー・トンネル</div>
-  <p>Fight the boss at the end of the tunnel in your real room, controllers in hand! <b>His turn:</b> dodge with your body.
-     <b style="color:#ff8fc8">Pink</b> lasers: jump. <b style="color:#7ff">Cyan</b>: duck. <b style="color:#9fb0ff">Blue</b>: deep squat.
-     <b style="color:#ffd86b">Gold</b>: get down into a <b>plank / press-up</b>. Floor grids: hold that position until the beam has passed.
-     Each stage brings lower lasers. <b style="color:#ffd86b">12 gold hearts</b> stream at you in a tricky pattern: step, lean and jump into them. Catch all 12 for a bonus.
-     <b>Your turn:</b> PUNCH the energy orbs at him. <b style="color:#c9a5ff">Heavy orbs</b> only move if you hit them hard. A <b>SUPER ATTACK</b> orb needs punch after punch: the harder you hit, the faster its bar drops. Every plank you hold guarantees a super attack.</p>
+  <p>Fight the boss at the end of the tunnel in your real room, controllers in hand!
+     <b>His turn:</b> dodge with your body. <b style="color:#ff8fa8">Red walls</b>: step to the other side. <b style="color:#7ff">Cyan</b>: duck.
+     <b style="color:#9fb0ff">Blue</b>: deep squat. <b style="color:#d9c4ff">Violet hex walls</b>: OMNI attack, nowhere to hide: <b>put both hands up</b> to raise your shield. <b style="color:#ffd86b">Gold</b>: get down into a <b>plank / press-up</b>. Floor grids: hold that position.
+     Each stage brings lower lasers. Small <b style="color:#9ff">energy orbs</b> fly in from below and the sides: punch them at him.
+     <b style="color:#ff8fa8">Mini hearts</b> float just above your head: <b>hop up and headbutt</b> them. Three make a whole heart.
+     <b>Your turn:</b> one <b>POWER ORB</b>. Punch it hard (watch the meter); too soft and it won't move.
+     At 20% health he can only be beaten by the <b>FINISHER</b>: land 50 / 60 / 80 punches before time runs out, or face another round.</p>
   <p><b>The headset tracks your dodges.</b> You need clear floor about 2 m long in front of you and 1.5 m wide.</p>
   <button id="btnMR" disabled>ENTER MIXED REALITY!!</button>
   <div id="mrNote" class="keys"></div>
   <button id="btnDesk" class="alt">Desktop test mode</button>
-  <div class="keys">Desktop keys: <b>Space</b> jump · hold <b>C</b>/<b>↓</b> duck · hold <b>V</b> deep squat · hold <b>X</b> plank · <b>A</b>/<b>D</b> step left/right · <b>1 2 3</b> low/mid/high punch (hold <b>Shift</b> for a weak punch) · <b>R</b> restart</div>
+  <div class="keys">Desktop keys: <b>Space</b> hop · hold <b>C</b>/<b>↓</b> duck · hold <b>V</b> deep squat · hold <b>X</b> plank · <b>A</b>/<b>D</b> step left/right · hold <b>W</b> hands up (shield) · <b>1 2 3</b> low/mid/high punch (hold <b>Shift</b> for a weak punch) · <b>R</b> restart</div>
   <p class="warn">Clear the floor in front of you (you drop forward into a plank) and use a mat. Wear the controller wrist straps, keep a safe distance from walls and furniture when punching. Stop if anything hurts.</p>
   <div class="keys">Optional audio next to this file: laser-tunnel-music.mp3, sfx-laser / hit / duck / jump / crate / boss .mp3, voice-narrator.mp3, voice-narrator-2.mp3, voice-boss1 / 2 / 3 .mp3 (without them the game uses synth sounds and the browser voice)</div>
 </div>
@@ -77,16 +83,20 @@ addEventListener('resize', () => {
 const SPAWN_Z = -20, BOSS_Z = -22;          // lasers are fired from the far-away boss
 const CRATE_SPAWN = -10;
 const LASER_FAST_Z = -8, LASER_FAST = 2.4;  // lasers cross the long gap quickly, then slow to normal speed
-const ORB_DMG = 3, ORB_LIFE = 3.2;
+const ORB_DMG = 3, ORB_LIFE = 3.0;
 const LOW_Y = 0.15;
 const JUMP_RISE = 0.10;      // head must rise this far above your standing height to count as a jump (tiptoes are ~0.05-0.08)
 const BODY_R = 0.12;         // body depth (tunnel z) for low lasers
 const PUNCH_SPEED = 1.4;     // m/s hand speed needed to punch an orb
 const PUNCH_REACH = 0.28;    // hand-to-orb distance that counts as contact
 const ORB_Y = [0.52, 0.68, 0.84];   // orb heights as fractions of standing height: belly, chest, face
-const HEART_N = 12, HEART_HP = 3, HEART_PERFECT = 6, HEART_R = 0.27;   // each heart heals a little; catch all 12 for a bonus
-const HEAVY_SPEED = 3.0, HEAVY_DMG = 9;                               // heavy orbs only fly if punched at least this hard (m/s)
-const SUPER_HP = 100, SUPER_TIME = 9;                                 // multi-punch super attack
+const HP_MAX = 15;                         // 5 hearts, each in thirds
+const MINI_N = 3, MINI_R = 0.24;           // 3 mini hearts per wave, each worth a third of a heart: hop up and headbutt them
+const HEART_REACH = 0.18;                  // your headset only needs to get this close below a heart (the top of your head is above it)
+const SIDE_EDGE = 0.12, SIDE_SAFE = 0.22;  // side walls reach 12 cm past your centre line; your head must be 22 cm past it
+const HEAVY_SPEED = 3.0;                   // the power orb only flies if punched at least this hard (m/s)
+const SPECIAL_TIME = 8;
+const FIN_FLOOR = 0.2, FIN_N = [50, 60, 80], FIN_T = [14, 16, 20];   // finisher: punches needed and time limit per stage
 const PUTDOWN_T = 5, PICKUP_T = 8;
 
 const BOSS_DEFS = [
@@ -94,7 +104,7 @@ const BOSS_DEFS = [
     halo: 0x4aa8ff, intro: 'HEH. ANOTHER FOOL WANDERS IN...',
     v: ['Heh. Another fool wanders in.', 'Try dodging this!', 'The blade never misses!', 'Gah!', 'Not bad, kid!', 'Too slow!', 'Your reflexes are rotten!', 'Impossible. I was the blade.', 'Better luck in your next life.'] },
   { name: 'MADAME MIDNIGHT', h: 3.7, hp: 140,
-    halo: 0xff2d95, intro: 'OH, HOW DELICIOUS... DANCE FOR ME!',
+    halo: 0x9b5cff, intro: 'OH, HOW DELICIOUS... DANCE FOR ME!',
     v: ['Oh, how delicious. Dance for me, darling!', 'Dance faster, darling!', 'Feel the midnight!', 'Ah! How dare you!', "You'll pay for that!", 'Oh, did that hurt?', 'Pathetic, darling.', 'Impossible. My beautiful night.', 'Goodnight, darling.'] },
   { name: 'TRENCH BARON', h: 3.6, hp: 180,
     halo: 0xffb14a, intro: 'A GENTLEMAN ALWAYS WINS!',
@@ -108,9 +118,9 @@ const S = {
   barA: null, barB: null,
   planeSupport: false, planeCount: 0, planeShown: -1,
   stage: 1, loop: 0, lastPh: 0,
-  t: 0, speed: 3, hp: 100, score: 0, combo: 0, invuln: 0,
+  t: 0, speed: 3, hp: HP_MAX, score: 0, combo: 0, invuln: 0,
   jumps: 0, ducks: 0, squats: 0, planks: 0, plankTime: 0, hits: 0, crates: 0, orbHits: 0, punches: 0, endT: 0,
-  superOrbs: 0, superLeft: 0, nextType: null, hearts: 0, perfects: 0, heavies: 0, supers: 0,
+  superOrbs: 0, superLeft: 0, nextType: null, sides: 0, bestPower: 0, finFails: 0, meterT: 0, blocks: 0, chainNext: false, hearts: 0, perfects: 0, heavies: 0, supers: 0,
   heartDone: false, heartAt: 0, heartIv: 0.3, heartEmitT: 0, rushActive: false, rushGot: 0, rushPassed: 0,
   orbTotal: 0, superPending: false, superBonus: 0, hardCD: 0,
   turn: 'attack', waveLeft: 0, orbsLeft: 0, orbTimer: 0, turnT: 0, narrCool: 0,
@@ -124,21 +134,42 @@ const P = {
   sel: { left: false, right: false }, selCtrl: false, barStick: 0, leanLT: 0, leanRT: 0,
   hand: null, handOK: false,
   ctrl: {}, trigPrev: {},
-  lowY: 2, airT: 0, crouchT: 0, clearG: false, crouchG: false
+  lowY: 2, airT: 0, crouchT: 0, clearG: false, crouchG: false, upT: { left: 0, right: 0 }, shield: false, shieldT: 0, shieldG: false
 };
 const highY = () => S.standH * 0.75 + 0.14;   // the plain duck beam
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3(), tmpD = new THREE.Vector3();
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-/* ------------------------------------------------------------------ cheesy 80s text helpers */
-function fancyText(ctx, text, x, y, size, c1 = '#fff36b', c2 = '#ff8a1f', align = 'center') {
-  ctx.font = `italic 900 ${size}px Impact, "Arial Black", system-ui, sans-serif`;
-  ctx.textAlign = align; ctx.lineJoin = 'round';
-  ctx.lineWidth = size * 0.30; ctx.strokeStyle = '#ff2d95'; ctx.strokeText(text, x, y);
-  ctx.lineWidth = size * 0.15; ctx.strokeStyle = '#1a0033'; ctx.strokeText(text, x, y);
-  const g = ctx.createLinearGradient(0, y - size, 0, y);
-  g.addColorStop(0, c1); g.addColorStop(1, c2);
-  ctx.fillStyle = g; ctx.fillText(text, x, y);
+/* ------------------------------------------------------------------ sci-fi text + frame helpers */
+const DISPLAY = '"Orbitron", "Rajdhani", system-ui, sans-serif', BODY = '"Rajdhani", system-ui, sans-serif';
+function fancyText(ctx, text, x, y, size, c1 = '#e6f4ff', c2 = '#5fd4ff', align = 'center', maxW) {
+  maxW = maxW || ctx.canvas.width - 40;
+  ctx.font = `900 ${size}px ${DISPLAY}`;
+  const w = ctx.measureText(text).width;
+  if (w > maxW) { size = Math.floor(size * maxW / w); ctx.font = `900 ${size}px ${DISPLAY}`; }
+  ctx.textAlign = align; ctx.lineJoin = 'miter';
+  ctx.save();
+  ctx.lineWidth = Math.max(2, size * 0.07); ctx.strokeStyle = 'rgba(2,8,18,.9)'; ctx.strokeText(text, x, y);
+  ctx.shadowColor = c2; ctx.shadowBlur = size * 0.45;
+  ctx.fillStyle = c1; ctx.fillText(text, x, y);
+  ctx.shadowBlur = 0; ctx.globalAlpha = 0.35; ctx.fillStyle = '#fff'; ctx.fillText(text, x, y);
+  ctx.restore();
+}
+// thin panel with corner brackets, like a ship's display
+function hudFrame(ctx, x, y, w, h, col = '#5fd4ff', fill = 'rgba(4,12,24,.8)') {
+  ctx.save();
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+  ctx.strokeStyle = col; ctx.globalAlpha = 0.4; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.globalAlpha = 1; ctx.lineWidth = 5; const L = Math.min(34, w / 4, h / 3);
+  ctx.beginPath();
+  ctx.moveTo(x, y + L); ctx.lineTo(x, y); ctx.lineTo(x + L, y);
+  ctx.moveTo(x + w - L, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + L);
+  ctx.moveTo(x + w, y + h - L); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - L, y + h);
+  ctx.moveTo(x + L, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - L);
+  ctx.stroke();
+  ctx.globalAlpha = 0.05; ctx.fillStyle = '#fff';
+  for (let yy = y + 4; yy < y + h; yy += 6) ctx.fillRect(x + 3, yy, w - 6, 1);
+  ctx.restore();
 }
 function box(ctx, x, y, w, h, r, fill, stroke, lw = 6) {
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
@@ -157,14 +188,13 @@ function makePanel(w, h, pw, ph) {
 /* ------------------------------------------------------------------ message panel (setup / results) */
 const msg = makePanel(1.7, 1.0, 1024, 600);
 msg.mesh.visible = false; scene.add(msg.mesh);
-function drawMsg(title, lines, col = '#fff36b') {
+function drawMsg(title, lines, col = '#e6f4ff') {
   const { ctx, pw, ph } = msg;
   ctx.clearRect(0, 0, pw, ph);
-  const bg = ctx.createLinearGradient(0, 0, 0, ph); bg.addColorStop(0, 'rgba(40,6,70,.88)'); bg.addColorStop(1, 'rgba(120,10,90,.88)');
-  box(ctx, 10, 10, pw - 20, ph - 20, 28, bg, '#7ff', 8);
-  box(ctx, 24, 24, pw - 48, ph - 48, 20, null, '#ff2d95', 4);
-  fancyText(ctx, title, pw / 2, 128, title.length > 11 ? 66 : 84, col, '#ff8a1f');
-  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '700 38px system-ui, sans-serif';
+  hudFrame(ctx, 10, 10, pw - 20, ph - 20, '#5fd4ff', 'rgba(4,12,24,.88)');
+  fancyText(ctx, title, pw / 2, 128, 72, col, '#5fd4ff', 'center', pw - 80);
+  ctx.fillStyle = 'rgba(95,212,255,.5)'; ctx.fillRect(pw / 2 - 260, 158, 520, 2);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#c9dcec'; ctx.font = `600 38px ${BODY}`;
   lines.forEach((l, i) => ctx.fillText(l, pw / 2, 218 + i * 58));
   msg.tex.needsUpdate = true;
 }
@@ -183,14 +213,17 @@ function showMsg(title, lines, col) { drawMsg(title, lines, col); placeFront(msg
 function hideMsg() { msg.mesh.visible = false; }
 
 const labelCache = {};
+if (document.fonts && document.fonts.load) document.fonts.load('800 54px Orbitron').then(() => { for (const k in labelCache) delete labelCache[k]; }).catch(() => {});
 function labelSprite(text, color) {
   const key = text + color;
   if (!labelCache[key]) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 128;
     const x = c.getContext('2d');
-    x.font = 'italic 900 62px Impact, "Arial Black", system-ui, sans-serif'; x.textAlign = 'center'; x.lineJoin = 'round';
-    x.lineWidth = 14; x.strokeStyle = '#1a0033'; x.strokeText(text, 256, 84);
-    x.fillStyle = color; x.fillText(text, 256, 84);
+    let fs = 54; x.font = `800 ${fs}px ${DISPLAY}`;
+    const tw = x.measureText(text).width; if (tw > 480) { fs = Math.floor(fs * 480 / tw); x.font = `800 ${fs}px ${DISPLAY}`; }
+    x.textAlign = 'center'; x.lineJoin = 'miter';
+    x.lineWidth = 8; x.strokeStyle = 'rgba(2,8,18,.9)'; x.strokeText(text, 256, 82);
+    x.shadowColor = color; x.shadowBlur = 16; x.fillStyle = color; x.fillText(text, 256, 82);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     labelCache[key] = t;
   }
@@ -200,22 +233,22 @@ function labelSprite(text, color) {
   return s;
 }
 
-/* ------------------------------------------------------------------ big comic-book callouts ("NICE KICK!!") */
+/* ------------------------------------------------------------------ big holographic callouts */
 const call = makePanel(3.4, 1.7, 1024, 512);
 call.mesh.position.set(0, 2.1, -3.2); call.mesh.visible = false; call.mesh.renderOrder = 20; world.add(call.mesh);
 let callT = 0, callDur = 1;
-function callout(text, c1 = '#fff36b', c2 = '#ff8a1f', dur = 1.0) {
+function callout(text, c1 = '#e6f4ff', c2 = '#ff9f43', dur = 1.0) {
   const { ctx, pw, ph } = call;
   ctx.clearRect(0, 0, pw, ph);
-  const cx = pw / 2, cy = ph / 2, n = 30;
-  for (let i = 0; i < n; i++) {                       // speed-line starburst
-    const a = i * Math.PI * 2 / n, w = 0.05;
-    ctx.beginPath(); ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(a - w) * 640, cy + Math.sin(a - w) * 640);
-    ctx.lineTo(cx + Math.cos(a + w) * 640, cy + Math.sin(a + w) * 640); ctx.closePath();
-    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(255,45,149,.28)'; ctx.fill();
-  }
-  fancyText(ctx, text, cx, cy + 40, text.length > 12 ? 92 : 124, c1, c2);
+  const cx = pw / 2, cy = ph / 2;
+  let size = text.length > 12 ? 84 : 108;
+  ctx.font = `900 ${size}px ${DISPLAY}`;
+  const tw = Math.min(pw - 40, ctx.measureText(text).width + 120), bh = Math.min(ph - 40, size * 1.55);
+  hudFrame(ctx, cx - tw / 2, cy - bh / 2, tw, bh, c2, 'rgba(4,12,24,.62)');
+  ctx.fillStyle = c2; ctx.globalAlpha = 0.8;
+  ctx.fillRect(cx - tw / 2 - 30, cy - 2, 18, 4); ctx.fillRect(cx + tw / 2 + 12, cy - 2, 18, 4);   // side ticks
+  ctx.globalAlpha = 1;
+  fancyText(ctx, text, cx, cy + size * 0.36, size, c1, c2, 'center', tw - 60);
   call.tex.needsUpdate = true;
   callT = callDur = dur; call.mesh.visible = true;
 }
@@ -231,27 +264,37 @@ function updateCallout(dt) {
 /* ------------------------------------------------------------------ HUD */
 const hud = makePanel(3.4, 1.0, 1024, 300);
 world.add(hud.mesh); hud.mesh.visible = false;
+function heartPath(ctx, cx, cy, s) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.95);
+  ctx.bezierCurveTo(cx - s * 1.35, cy + s * 0.05, cx - s * 0.95, cy - s * 1.05, cx, cy - s * 0.38);
+  ctx.bezierCurveTo(cx + s * 0.95, cy - s * 1.05, cx + s * 1.35, cy + s * 0.05, cx, cy + s * 0.95);
+  ctx.closePath();
+}
 function drawHUD() {
   const { ctx, pw, ph } = hud;
   ctx.clearRect(0, 0, pw, ph);
-  const bg = ctx.createLinearGradient(0, 0, 0, ph); bg.addColorStop(0, 'rgba(40,6,70,.78)'); bg.addColorStop(1, 'rgba(120,10,90,.78)');
-  box(ctx, 6, 6, pw - 12, ph - 12, 24, bg, '#7ff', 6);
-  ctx.textAlign = 'left'; ctx.fillStyle = '#7ff'; ctx.font = '800 26px system-ui, sans-serif';
-  ctx.fillText('SCORE', 36, 48); ctx.fillText('YOU', 36, 214);
+  hudFrame(ctx, 6, 6, pw - 12, ph - 12, '#5fd4ff', 'rgba(4,12,24,.72)');
+  ctx.textAlign = 'left'; ctx.fillStyle = '#5fd4ff'; ctx.font = `700 26px ${BODY}`;
+  ctx.fillText('SCORE', 36, 48); ctx.fillText('HP', 36, 214);
   ctx.textAlign = 'right'; ctx.fillText('STAGE', 990, 48); ctx.fillText('PLANK', 990, 150);
-  fancyText(ctx, String(S.score), 36, 128, 80, '#fff36b', '#ff8a1f', 'left');
-  fancyText(ctx, String(S.stage + (S.loop ? '+' : '')), 990, 108, 56, '#fff', '#7ff', 'right');
+  fancyText(ctx, String(S.score), 36, 128, 80, '#e6f4ff', '#ff9f43', 'left');
+  fancyText(ctx, String(S.stage + (S.loop ? '+' : '')), 990, 108, 56, '#fff', '#7fd8ff', 'right');
   fancyText(ctx, S.plankTime.toFixed(1) + 's', 990, 206, 48, '#fff', '#ffc21f', 'right');
-  if (S.combo > 1) fancyText(ctx, 'COMBO x' + S.combo, 560, 112, 50, '#fff36b', '#ff4d4d');
-  box(ctx, 120, 190, 520, 32, 16, 'rgba(255,255,255,.15)', '#1a0033', 3);
-  box(ctx, 120, 190, Math.max(0, 520 * S.hp / 100), 32, 16, S.hp > 40 ? '#44ff99' : '#ff4466');
-  ctx.font = '700 24px system-ui, sans-serif'; ctx.textAlign = 'left';
+  if (S.combo > 1) fancyText(ctx, 'COMBO x' + S.combo, 560, 112, 50, '#e6f4ff', '#ff4d5e');
+  for (let i = 0; i < 5; i++) {                       // 5 hearts, each filled in thirds
+    const cx = 150 + i * 66, cy = 206, sz = 24, frac = Math.max(0, Math.min(3, S.hp - 3 * i)) / 3;
+    heartPath(ctx, cx, cy, sz); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fill();
+    if (frac > 0) { ctx.save(); heartPath(ctx, cx, cy, sz); ctx.clip(); ctx.fillStyle = S.hp <= 5 ? '#ff4d5e' : '#ff5d6c'; ctx.fillRect(cx - 2 * sz, cy + sz - 2 * sz * frac, 4 * sz, 2 * sz * frac); ctx.restore(); }
+    heartPath(ctx, cx, cy, sz); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(230,244,255,.7)'; ctx.stroke();
+  }
+  ctx.font = `600 24px ${BODY}`; ctx.textAlign = 'left';
   const tag = h => { const c = P.ctrl[h]; return !c || !c.ok ? '--' : (c.isHand ? 'HAND' : 'CTRL'); };
-  ctx.fillStyle = '#9ff';
-  ctx.fillText(`L ${tag('left')}  R ${tag('right')}`, 36, 270);
-  ctx.fillStyle = '#fff'; ctx.fillText(`punches ${S.punches}  hearts ${S.hearts}  super ${S.superOrbs ? 'CHARGED x' + S.superOrbs : '-'}`, 380, 270);
-  const hint = { cutin: 'GET READY!', attack: S.rushActive ? 'GET THE HEARTS!' : 'DODGE!', player: superAtk.on ? 'SUPER! PUNCH!' : 'PUNCH!' }[S.turn];
-  if (hint && S.combo <= 1 && S.phase === 'play') fancyText(ctx, hint, 560, 112, 46, '#fff', '#ff4fb8');
+  ctx.fillStyle = '#bfeaff';
+  ctx.fillText(`L ${tag('left')}  R ${tag('right')}${P.shieldG ? '  SHIELD' : ''}`, 36, 270);
+  ctx.fillStyle = '#fff'; ctx.fillText(`orbs ${S.orbHits}  best punch ${Math.round(S.bestPower * 100)}%  mini hearts ${S.hearts}`, 380, 270);
+  const hint = { cutin: 'GET READY!', attack: S.rushActive ? 'HOP UP!' : 'DODGE & PUNCH!', player: fin.on ? 'FINISH HIM!' : 'POWER PUNCH!' }[S.turn];
+  if (hint && S.combo <= 1 && S.phase === 'play') fancyText(ctx, hint, 560, 112, 46, '#fff', '#5fd4ff');
   hud.tex.needsUpdate = true;
 }
 
@@ -259,7 +302,7 @@ function drawHUD() {
 const rings = [];
 const TW = 3.2, TH = 2.9, TT = 0.035, RING_N = 8, RING_GAP = 3;
 for (let i = 0; i < RING_N; i++) {
-  const m = new THREE.MeshBasicMaterial({ color: 0xff4fb8, transparent: true, opacity: 0, depthWrite: false });
+  const m = new THREE.MeshBasicMaterial({ color: 0x7fcfff, transparent: true, opacity: 0, depthWrite: false });
   const g = new THREE.Group();
   const post = new THREE.BoxGeometry(TT, TH, TT), bar = new THREE.BoxGeometry(TW, TT, TT);
   const l = new THREE.Mesh(post, m); l.position.set(-TW / 2, TH / 2, 0);
@@ -269,20 +312,31 @@ for (let i = 0; i < RING_N; i++) {
   g.add(l, r, t, b); g.position.z = -i * RING_GAP; g.userData.m = m;
   world.add(g); rings.push(g);
 }
-const edgeMat = new THREE.MeshBasicMaterial({ color: 0x33ffff, transparent: true, opacity: 0.4, depthWrite: false });
+const EXIT_Z = -20.5;     // the tunnel exit: a fixed frame the boss's cut-in screen fills exactly
+const exitMat = new THREE.MeshBasicMaterial({ color: 0x7fcfff, transparent: true, opacity: 0.9, depthWrite: false });
+const exitRing = new THREE.Group();
+{
+  const ET = 0.06, post = new THREE.BoxGeometry(ET, TH + ET, ET), bar = new THREE.BoxGeometry(TW + ET, ET, ET);
+  const l = new THREE.Mesh(post, exitMat); l.position.set(-TW / 2, TH / 2, 0);
+  const r = new THREE.Mesh(post, exitMat); r.position.set(TW / 2, TH / 2, 0);
+  const t = new THREE.Mesh(bar, exitMat);  t.position.set(0, TH, 0);
+  const b = new THREE.Mesh(bar, exitMat);  b.position.set(0, 0.02, 0);
+  exitRing.add(l, r, t, b); exitRing.position.z = EXIT_Z; world.add(exitRing);
+}
+const edgeMat = new THREE.MeshBasicMaterial({ color: 0x4fc3e8, transparent: true, opacity: 0.3, depthWrite: false });
 for (const sx of [-1, 1]) {
   const e = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 24), edgeMat);
   e.position.set(sx * TW / 2, 0.01, -11); world.add(e);
 }
 const floorStrip = new THREE.Mesh(new THREE.PlaneGeometry(TW, 24).rotateX(-Math.PI / 2),
-  new THREE.MeshBasicMaterial({ color: 0xff4fb8, transparent: true, opacity: 0.05, depthWrite: false }));
+  new THREE.MeshBasicMaterial({ color: 0x7fcfff, transparent: true, opacity: 0.05, depthWrite: false }));
 floorStrip.position.set(0, 0.004, -11); world.add(floorStrip);
 function scrollRings(dt, sp) {
   for (const g of rings) {
     g.position.z += sp * dt;
     if (g.position.z > RING_GAP) g.position.z -= RING_N * RING_GAP;
     const z = g.position.z;
-    g.userData.m.opacity = Math.max(0, Math.min(1, (z + 21) / 3)) * (z > 0 ? Math.max(0, 1 - z / RING_GAP) : 1) * 0.8;
+    g.userData.m.opacity = Math.max(0, Math.min(1, (z - EXIT_Z - 0.3) / 2.5)) * (z > 0 ? Math.max(0, 1 - z / RING_GAP) : 1) * 0.5;
   }
 }
 
@@ -295,7 +349,7 @@ pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
 pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
 const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.13, vertexColors: true, transparent: true, depthWrite: false }));
 points.frustumCulled = false; world.add(points);
-const PCOLS = [[1, 0.95, 0.4], [1, 0.3, 0.7], [0.4, 1, 1], [1, 1, 1]];
+const PCOLS = [[0.85, 0.95, 1], [0.37, 0.83, 1], [1, 0.71, 0.28], [1, 1, 1]];
 function burst(x, y, z, n = 24, speed = 3) {
   let made = 0;
   for (let i = 0; i < PN && made < n; i++) {
@@ -320,8 +374,8 @@ function updateParticles(dt) {
 /* ------------------------------------------------------------------ the boss at the end of the tunnel */
 const boss = { mesh: null, def: null, tex: [null, null, null], hp: 1, hpMax: 1, flashT: 0, shakeT: 0, fireT: 0,
                alpha: 1, dead: false, taunt: '', tauntT: 0, baseScale: new THREE.Vector2(1.5, 3.5), baseY: 1.75, dirty: true };
-const bossMat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: 0x0b0414 });
-const SIL = 0x0b0414;
+const bossMat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: 0x05080f });
+const SIL = 0x05080f;
 const silCol = new THREE.Color(SIL), litCol = new THREE.Color(0xffffff), tmpCol = new THREE.Color();
 const haloMat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, color: 0x4aa8ff, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
 boss.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bossMat);
@@ -359,14 +413,15 @@ function say(text) { boss.taunt = String(text).toUpperCase(); boss.tauntT = 3.2;
 function drawBossBar() {
   const { ctx, pw, ph } = bossBar;
   ctx.clearRect(0, 0, pw, ph);
-  fancyText(ctx, boss.def.name, pw / 2, 82, 70, '#fff36b', '#ff8a1f');
-  box(ctx, 120, 110, pw - 240, 42, 21, 'rgba(0,0,0,.55)', '#1a0033', 6);
+  fancyText(ctx, boss.def.name, pw / 2, 82, 70, '#e6f4ff', '#ff9f43');
+  hudFrame(ctx, 116, 106, pw - 232, 50, '#ff8f99', 'rgba(4,12,24,.7)');
   const r = Math.max(0, boss.hp / boss.hpMax);
-  const g = ctx.createLinearGradient(120, 0, pw - 120, 0); g.addColorStop(0, '#ff2d95'); g.addColorStop(1, '#ffe14a');
+  const g = ctx.createLinearGradient(120, 0, pw - 120, 0); g.addColorStop(0, '#ff3b4b'); g.addColorStop(1, '#ffb547');
   box(ctx, 124, 114, (pw - 248) * r, 34, 17, g);
+  ctx.fillStyle = '#fff'; ctx.fillRect(124 + (pw - 248) * FIN_FLOOR - 3, 104, 6, 54);   // finisher zone starts here
   if (boss.tauntT > 0 && boss.taunt) {
-    ctx.font = 'italic 900 44px Impact, "Arial Black", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-    ctx.lineWidth = 10; ctx.strokeStyle = '#1a0033'; ctx.strokeText(boss.taunt, pw / 2, 218);
+    ctx.font = `900 44px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 10; ctx.strokeStyle = '#020812'; ctx.strokeText(boss.taunt, pw / 2, 218);
     ctx.fillStyle = '#fff'; ctx.fillText(boss.taunt, pw / 2, 218);
   }
   bossBar.tex.needsUpdate = true; boss.dirty = false;
@@ -398,6 +453,21 @@ function updateBoss(dt) {
   else if (S.phase === 'intro') { bossMat.opacity = Math.min(1, (S.introLen - S.introT) / 1.2); }
   if (boss.dirty) drawBossBar();
 }
+/* ------------------------------------------------------------------ your shield (hands up) */
+const hexShieldTex = makeHexTex(); hexShieldTex.repeat.set(2.0, 1.3);
+const shieldMat = new THREE.MeshBasicMaterial({ color: 0xc9a0ff, map: hexShieldTex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+const shieldMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.48), shieldMat);   // small and faint so you can still see what's coming
+shieldMesh.renderOrder = 25; shieldMesh.visible = false; world.add(shieldMesh);
+let shieldFlash = 0;
+function updateShield(dt) {
+  const show = (S.phase === 'play' || S.phase === 'intro') && P.shieldG;
+  shieldFlash = Math.max(0, shieldFlash - dt * 2.5);
+  const target = (show ? 0.13 : 0) + shieldFlash * 0.6;
+  shieldMat.opacity += (target - shieldMat.opacity) * Math.min(1, dt * 14);
+  shieldMesh.visible = shieldMat.opacity > 0.01;
+  shieldMesh.position.set(P.headL.x, P.headL.y + 0.12, P.headL.z - 0.5);   // where your raised hands are
+  shieldMesh.scale.setScalar(1 + shieldFlash * 0.12);
+}
 /* ------------------------------------------------------------------ anime cut-ins: the boss's clip plays before each attack */
 const CUT_SHORT = 2.6;                       // seconds of the clip shown before each wave (the full clip plays at the stage intro)
 const cut = { vids: [], tex: [], on: false, t: 0, dur: 0, ready: false };
@@ -420,54 +490,58 @@ function initCutins() {      // needs a user gesture first (button press), so vi
     } catch (e) { console.warn('cut-in', i, e); }
   });
 }
+// the screen exactly fills the tunnel exit (TW x TH); the square clip is cropped top and bottom to fit without stretching
 const cutGroup = new THREE.Group(); cutGroup.visible = false; world.add(cutGroup);
 const cutMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false });
-const cutFrameMat = new THREE.MeshBasicMaterial({ color: 0xfff36b, transparent: true, depthWrite: false });
-const cutOuterMat = new THREE.MeshBasicMaterial({ color: 0x1a0033, transparent: true, depthWrite: false });
-const cutOuter = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), cutOuterMat);
-const cutFrame = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.42), cutFrameMat);
-const cutScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), cutMat);
-cutOuter.position.z = -0.02; cutFrame.position.z = -0.01;
-cutOuter.renderOrder = 30; cutFrame.renderOrder = 31; cutScreen.renderOrder = 32;
-cutGroup.add(cutOuter, cutFrame, cutScreen);
-const cutNames = BOSS_DEFS.map(d => { const l = labelSprite(d.name, '#fff36b'); l.scale.set(1.6, 0.4, 1); l.position.set(0, -0.86, 0.02); l.renderOrder = 33; l.visible = false; cutGroup.add(l); return l; });
-let cutTilt = 1;
+const cutScreen = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), cutMat);
+cutScreen.position.set(0, TH / 2, 0); cutScreen.renderOrder = 30;
+cutGroup.add(cutScreen);
+cutGroup.position.z = EXIT_Z - 0.03;
+const cutNames = BOSS_DEFS.map(d => { const l = labelSprite(d.name, '#e6f4ff'); l.scale.set(2.6, 0.65, 1); l.position.set(0, TH + 0.45, 0); l.renderOrder = 31; l.visible = false; cutGroup.add(l); return l; });
+const CUT_CROP = TH / TW;
+function setBossShown(on) {
+  if (!boss.def) return;
+  boss.mesh.visible = boss.halo.visible = bossBar.mesh.visible = on;
+}
 function startCutin(full) {
   const i = boss.def.idx, v = cut.vids[i];
   const len = v && isFinite(v.duration) && v.duration > 0 ? v.duration : 5.2;
   cut.dur = full ? len : Math.min(CUT_SHORT, len); cut.t = 0; cut.on = true;
   if (v) {
     try { v.currentTime = Math.max(0, len - cut.dur); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
-    cutMat.map = cut.tex[i];
+    const t = cut.tex[i]; t.repeat.set(1, CUT_CROP); t.offset.set(0, (1 - CUT_CROP) / 2);
+    cutMat.map = t;
   } else cutMat.map = boss.tex[i] || null;        // no video available: show the boss art in colour instead
   cutMat.needsUpdate = true;
-  cutFrameMat.color.setHex(boss.def.halo);
+  exitMat.color.setHex(boss.def.halo);
   cutNames.forEach((l, k) => { l.visible = k === i; });
-  cutTilt = -cutTilt;
-  cutGroup.position.set(S.cx, S.standH - 0.25, P.headL.z - 2.0);
-  cutGroup.rotation.set(0, 0, 0.04 * cutTilt);
+  setBossShown(false);                            // he is "on screen" until the clip ends
   cutGroup.visible = true;
   beep(180, 0.35, 'sawtooth', 0.1, 900);
 }
 function endCutin() {
   if (!cut.on) return;
-  cut.on = false; cutGroup.visible = false;
+  cut.on = false; cutGroup.visible = false; exitMat.color.setHex(0x7fcfff); exitMat.opacity = 0.9;
   for (const v of cut.vids) if (v) try { v.pause(); } catch (e) {}
+  if (boss.def && !boss.dead) { setBossShown(true); burst(0, boss.def.h * 0.5, BOSS_Z + 0.8, 30, 4); }
 }
 function updateCutin(dt) {
   if (!cut.on) return;
   cut.t += dt;
-  const a = Math.min(1, cut.t / 0.18);                                // comic-panel wipe in
+  const a = Math.min(1, cut.t / 0.2);                                 // panel wipes open inside the exit frame
   const o = Math.max(0, Math.min(1, (cut.dur - cut.t) / 0.25));       // fade out at the end
-  cutGroup.scale.set(a, 0.85 + 0.15 * a, 1);
-  cutMat.opacity = cutFrameMat.opacity = cutOuterMat.opacity = o;
+  cutScreen.scale.set(a, 1, 1);
+  cutMat.opacity = o;
   cutNames.forEach(l => { l.material.opacity = o; });
+  exitMat.opacity = 0.75 + 0.25 * Math.abs(Math.sin(cut.t * 10));
   if (cut.t >= cut.dur) endCutin();
 }
 function bossPhase() { const r = boss.hp / boss.hpMax; return r > 0.66 ? 1 : (r > 0.33 ? 2 : 3); }
-function hitBoss(d, big) {
+function hitBoss(d, big, finisher) {
   if (boss.dead || S.phase !== 'play') return;
-  boss.hp = Math.max(0, boss.hp - d); boss.dirty = true;
+  const floor = finisher ? 0 : Math.ceil(boss.hpMax * FIN_FLOOR), before = boss.hp;
+  boss.hp = Math.max(Math.min(floor, before), before - d); boss.dirty = true;     // only the finisher can take him below 20%
+  if (!finisher && before > floor && boss.hp <= floor) { callout("HE'S WEAK!! FINISHER READY!!", '#ffd58a', '#5fd4ff', 1.6); narr(N.serious, 2); }
   boss.flashT = big ? 0.4 : 0.15; if (big) boss.shakeT = 0.45;
   S.score += Math.round(d * 10);
   if (big) { sfx('boss', 0.9, () => beep(110, 0.25, 'sawtooth', 0.2, 50)); burst(0, boss.def.h * 0.55, BOSS_Z + 0.8, 40, 6); }
@@ -485,45 +559,40 @@ function distPointSeg(p, a, b) {
 
 const guide = new THREE.Group(); world.add(guide); guide.visible = false;
 const gmat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, depthWrite: false });
-const gHeadLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0x33ffff));   // duck below this
-const gJumpLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0xff3ca0));   // jump above this
-const headBall = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), gmat(0x33ffff));
+const gHeadLine = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 0.012), gmat(0x4fc3e8));   // duck below this
+const headBall = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), gmat(0x4fc3e8));
 const headBall2 = new THREE.Mesh(headBall.geometry, headBall.material);
 headBall.material.opacity = 0.95;
-const railGeo = new THREE.BoxGeometry(0.015, 2.4, 0.015), railMat = gmat(0x88aacc); railMat.opacity = 0.25;
+const railGeo = new THREE.BoxGeometry(0.015, 2.4, 0.015), railMat = gmat(0x6f93b0); railMat.opacity = 0.25;
 const railL = new THREE.Mesh(railGeo, railMat), railR = new THREE.Mesh(railGeo, railMat);
 railL.position.set(-1.45, 1.2, 0); railR.position.set(1.45, 1.2, 0);
-const lblDuck = { H: labelSprite('DUCK ▼', '#7ff'), S: labelSprite('SQUAT ▼▼', '#b3c2ff'), P: labelSprite('PLANK ▼▼▼', '#ffe28a') };
-const lblJump = labelSprite('JUMP ▲', '#ff8fc8');
+const lblDuck = { H: labelSprite('DUCK ▼', '#7fd8ff'), S: labelSprite('SQUAT ▼▼', '#b3c2ff'), P: labelSprite('PLANK ▼▼▼', '#ffd58a') };
 for (const k in lblDuck) { lblDuck[k].scale.set(0.9, 0.22, 1); guide.add(lblDuck[k]); }
-lblJump.scale.set(0.8, 0.2, 1);
-guide.add(gHeadLine, gJumpLine, headBall, headBall2, railL, railR, lblJump);
+guide.add(gHeadLine, headBall, headBall2, railL, railR);
 let guideTier = 'H';
 function placeGuideLines() {
   // the duck line shows the height of the NEXT beam you have to get under (duck, deep squat or plank)
   let best = -99; guideTier = 'H';
-  for (const L of lasers) if (!L.done && L.type !== 'L' && L.z > best) { best = L.z; guideTier = L.type; }
+  for (const L of lasers) if (!L.done && !LT[L.type].side && !LT[L.type].omni && L.z > best) { best = L.z; guideTier = L.type; }
   const thr = thrOf(guideTier), tier = LT[guideTier].tier;
   gHeadLine.position.set(0, thr, 0); gHeadLine.material.color.setHex(LT[guideTier].col);
-  gJumpLine.position.set(0, S.standH + JUMP_RISE, 0);     // head must rise ABOVE this to jump a pink laser
   for (const k in lblDuck) { lblDuck[k].visible = k === tier; lblDuck[k].position.set(-1.45, thr - 0.18, 0); }
-  lblJump.position.set(1.45, S.standH + JUMP_RISE + 0.2, 0);
 }
 function buildGuides() { placeGuideLines(); guide.visible = true; }
 function updateGuides() {
   if (!guide.visible) return;
   placeGuideLines();
   headBall.position.set(-1.45, P.headL.y, 0); headBall2.position.set(1.45, P.headL.y, 0);
-  headBall.material.color.setHex(P.headL.y < thrOf(guideTier) ? 0x33ff99 : (P.clearG ? 0xff8fc8 : 0x33ffff));
+  headBall.material.color.setHex(P.headL.y < thrOf(guideTier) ? 0x33ff99 : (P.clearG ? 0x9fdcff : 0x4fc3e8));
 }
 
 /* ------------------------------------------------------------------ room-scan planes (XR) */
 const planeMeshes = new Map();
 function planeColor(label, orient) {
-  if (label === 'floor' || (!label && orient === 'horizontal')) return [0x22ffcc, 0.10];
-  if (label && label.indexOf('wall') >= 0) return [0xff44aa, 0.06];
-  if (label === 'ceiling') return [0xaa88ff, 0.04];
-  return [0x88aacc, 0.06];
+  if (label === 'floor' || (!label && orient === 'horizontal')) return [0x2fd0ff, 0.10];
+  if (label && label.indexOf('wall') >= 0) return [0x4f7fff, 0.06];
+  if (label === 'ceiling') return [0x8899ff, 0.04];
+  return [0x6f93b0, 0.06];
 }
 function buildPlaneMesh(pl) {
   const pts = pl.polygon, n = pts.length;
@@ -568,21 +637,84 @@ function setPlanesFaint(on) { for (const m of planeMeshes.values()) m.visible = 
 const lasers = [];
 // f = your head must drop below this fraction of your standing height; the beam sits 14 cm above that
 const LT = {
-  L:  { col: 0xff3ca0, txt: '▲ JUMP!',         tc: '#ff9ccf', low: true },
-  H:  { col: 0x22e6ff, txt: '▼ DUCK!',         tc: '#9ff',    f: 0.75, tier: 'H' },
+  SL: { col: 0xff2d55, txt: 'STEP RIGHT ▶▶',   tc: '#ffa3ad', side: -1 },
+  SR: { col: 0xff2d55, txt: '◀◀ STEP LEFT',    tc: '#ffa3ad', side: 1 },
+  O:  { col: 0xb48cff, txt: '▲ HANDS UP! ▲',   tc: '#d9c4ff', omni: true },
+  H:  { col: 0x22e6ff, txt: '▼ DUCK!',         tc: '#bfeaff',    f: 0.75, tier: 'H' },
   S:  { col: 0x4d6bff, txt: '▼▼ DEEP SQUAT!',  tc: '#b3c2ff', f: 0.60, tier: 'S' },
-  P:  { col: 0xffc21f, txt: '▼▼▼ PLANK!!',     tc: '#ffe28a', f: 0.38, tier: 'P' },
-  HH: { col: 0xb057ff, txt: 'SQUAT & HOLD!',   tc: '#d8c0ff', f: 0.75, tier: 'H', hold: true },
+  P:  { col: 0xffb020, txt: '▼▼▼ PLANK!!',     tc: '#ffd58a', f: 0.38, tier: 'P' },
+  HH: { col: 0x7b6dff, txt: 'SQUAT & HOLD!',   tc: '#c3c8ff', f: 0.75, tier: 'H', hold: true },
   PH: { col: 0xff8a1f, txt: 'PLANK & HOLD!!',  tc: '#ffc080', f: 0.38, tier: 'P', hold: true }
 };
 const thrOf = t => (LT[t].f || 0.75) * S.standH;
 const beamY = t => LT[t].low ? LOW_Y : thrOf(t) + 0.14;
 const isPlank = t => t === 'P' || t === 'PH';
+const isSide = t => t === 'SL' || t === 'SR';
+const isOmni = t => t === 'O';
 const gCore = new THREE.BoxGeometry(3.0, 0.05, 0.05);
 const gHalo = new THREE.BoxGeometry(3.0, 0.2, 0.2);
 const gEm = new THREE.BoxGeometry(0.16, 0.3, 0.16);
 
+const gVBar = new THREE.BoxGeometry(0.03, TH, 0.03), gVEdge = new THREE.BoxGeometry(0.06, TH, 0.06), gVHalo = new THREE.BoxGeometry(0.24, TH, 0.24);
+// hexagon pattern (tiles seamlessly) for the omni wall and your shield
+function makeHexTex() {
+  const r = 256 / 6, hh = Math.sqrt(3) * r, W = 256, H = Math.round(hh * 3);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineWidth = 3;
+  for (let col = -1; col <= 5; col++) for (let row = -1; row <= 4; row++) {
+    const cx = col * 1.5 * r, cy = row * hh + (col % 2 ? hh / 2 : 0);
+    x.beginPath(); for (let k = 0; k <= 6; k++) { const a = Math.PI / 3 * k; x.lineTo(cx + r * 0.92 * Math.cos(a), cy + r * 0.92 * Math.sin(a)); } x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const hexWallTex = makeHexTex(); hexWallTex.repeat.set(TW / 0.9, TH / 0.9);
+const gHBar = new THREE.BoxGeometry(TW, 0.06, 0.06);
+function spawnOmniLaser(type) {           // fills the whole tunnel: only your shield stops it
+  const d = LT[type];
+  const g = new THREE.Group(); const mats = []; const geos = [];
+  const mk = (geo, opacity, col, map) => {
+    const m = new THREE.MeshBasicMaterial({ color: col, map: map || null, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+    m.userData.base = opacity; mats.push(m); return new THREE.Mesh(geo, m);
+  };
+  const wg = new THREE.PlaneGeometry(TW, TH); geos.push(wg);
+  const wall = mk(wg, 0.55, d.col, hexWallTex); wall.position.set(0, TH / 2, 0); g.add(wall);
+  const glow = mk(wg, 0.12, d.col); glow.position.set(0, TH / 2, -0.02); g.add(glow);
+  for (const sx of [-1, 1]) { const e = mk(gVEdge, 1, 0xffffff); e.position.set(sx * TW / 2, TH / 2, 0); g.add(e); }
+  for (const yy of [0.03, TH]) { const e = mk(gHBar, 1, 0xffffff); e.position.set(0, yy, 0); g.add(e); }
+  const sp = labelSprite(d.txt, d.tc); sp.position.set(0, 2.35, 0.03); mats.push(sp.material); g.add(sp);
+  g.position.z = SPAWN_Z; world.add(g);
+  lasers.push({ g, mats, geos, type, len: 0.3, z: SPAWN_Z, hit: false, done: false });
+  S.lastLen = 0.3; S.lastType = type; S.lastWasHold = false;
+  boss.fireT = 0.35;
+  callout('OMNI ATTACK!! HANDS UP!!', '#d9c4ff', '#9b7dff', 1.0);
+  beep(110, 0.6, 'sawtooth', 0.1, 55);
+}
+function spawnSideLaser(type) {           // a wall of light filling one side of the tunnel, just past your centre line
+  const d = LT[type], side = d.side, cx = S.cx;
+  const inner = cx - side * SIDE_EDGE, outer = side * TW / 2;
+  const x0 = Math.min(inner, outer), x1 = Math.max(inner, outer), w = x1 - x0;
+  const g = new THREE.Group(); const mats = []; const geos = [];
+  const mk = (geo, opacity, col) => {
+    const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+    m.userData.base = opacity; mats.push(m); return new THREE.Mesh(geo, m);
+  };
+  const cg = new THREE.PlaneGeometry(w, TH); geos.push(cg);
+  const curtain = mk(cg, 0.16, d.col); curtain.position.set((x0 + x1) / 2, TH / 2, 0); g.add(curtain);
+  const n = Math.max(2, Math.round(w / 0.28));
+  for (let i = 0; i < n; i++) { const b = mk(gVBar, 0.7, d.col); b.position.set(x0 + w * i / (n - 1), TH / 2, 0); g.add(b); }
+  const e = mk(gVEdge, 1, 0xffffff); e.position.set(inner, TH / 2, 0); g.add(e);
+  const h = mk(gVHalo, 0.3, d.col); h.position.set(inner, TH / 2, 0); g.add(h);
+  const sp = labelSprite(d.txt, d.tc); sp.position.set(cx - side * 0.75, 1.95, 0); mats.push(sp.material); g.add(sp);
+  g.position.z = SPAWN_Z; world.add(g);
+  lasers.push({ g, mats, geos, type, len: 0.3, z: SPAWN_Z, hit: false, done: false, cx });
+  S.lastLen = 0.3; S.lastType = type; S.lastWasHold = false;
+  boss.fireT = 0.35;
+}
 function spawnLaser(type) {
+  if (LT[type].side) return spawnSideLaser(type);
+  if (LT[type].omni) return spawnOmniLaser(type);
   const d = LT[type], hold = !!d.hold;
   const ph = bossPhase();
   const dur = isPlank(type) ? Math.min(4.5, 1.8 + 0.4 * S.stage + 0.4 * (ph - 1) + 0.3 * S.loop)
@@ -614,41 +746,45 @@ function spawnLaser(type) {
   lasers.push({ g, mats, geos, type, len, z: SPAWN_Z, hit: false, done: false, thr: d.low ? 0 : thrOf(type) });
   S.lastLen = len; S.lastType = type; S.lastWasHold = hold;
   boss.fireT = 0.35;
-  if (isPlank(type)) { callout(hold ? 'PLANK & HOLD!!' : 'GET DOWN!! PLANK!!', '#ffe28a', '#ff8a1f', 1.4); beep(520, 0.5, 'sawtooth', 0.12, 130); }
+  if (isPlank(type)) { callout(hold ? 'PLANK & HOLD!!' : 'GET DOWN!! PLANK!!', '#ffd58a', '#ff9f43', 1.4); beep(520, 0.5, 'sawtooth', 0.12, 130); }
   else if (type === 'S') callout('DEEP SQUAT!!', '#b3c2ff', '#4d6bff', 1.0);
 }
 function removeLaser(L) {
   world.remove(L.g);
   L.mats.forEach(m => m.dispose()); L.geos.forEach(x => x.dispose());
 }
-// stage 1: jump + duck; stage 2 adds deep squats; stage 3 adds planks. NEW GAME+ has everything from the start.
+// stage 1: side walls + duck; stage 2 adds deep squats; stage 3 adds planks. NEW GAME+ has everything from the start.
 function pickType() {
   const ph = bossPhase(), lv = S.stage + 3 * S.loop;
-  const pool = [['L', 3], ['H', lv >= 3 ? 2 : 3]];
+  const pool = [['H', 3], ['SL', 1.6], ['SR', 1.6], ['O', lv >= 2 ? 1.7 : 1.3]];
   if (lv >= 2) pool.push(['S', 2]);
   if (lv >= 3) pool.push(['P', 1.6]);
   if (!S.lastWasHold && (ph >= 2 || lv >= 2)) pool.push(['HH', 0.9]);
   if (!S.lastWasHold && lv >= 3 && ph >= 2) pool.push(['PH', 1.1]);
   const w = pool.map(([t, x]) => {
-    if (isPlank(t) && isPlank(S.lastType)) return 0;          // never two planks back to back
-    return t === S.lastType ? x * 0.4 : x;                     // mostly alternate
+    if (isPlank(t) && isPlank(S.lastType)) return 0;                                // never two planks back to back
+    if (isSide(t) && isSide(S.lastType)) return t === S.lastType ? x * 0.3 : x * 1.4; // side walls tend to switch sides
+    if (isOmni(t) && isOmni(S.lastType)) return x * 0.3;
+    return t === S.lastType ? x * 0.4 : x;
   });
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i][0]; }
-  return 'L';
+  return 'H';
 }
-// extra seconds around a laser so you have time to get down into (and back up from) a plank or deep squat
-const getDownT = t => (isPlank(t) ? 1.5 : (t === 'S' ? 0.4 : 0));
-const getUpT = t => (isPlank(t) ? 1.6 : (t === 'S' ? 0.4 : 0));
+// extra seconds around a laser so you have time to get into (and out of) position
+const getDownT = t => (isPlank(t) ? 1.5 : (t === 'S' ? 0.4 : (isSide(t) ? 0.35 : (isOmni(t) ? 0.3 : 0))));
+const getUpT = t => (isPlank(t) ? 1.6 : (t === 'S' ? 0.4 : (isSide(t) || isOmni(t) ? 0.2 : 0)));
 /* hurtboxes: everything comes from the headset. Low pink lasers need a jump (head rise);
    every other beam needs your head below that beam's line. z is tunnel space. */
 const nearZ = (z, L, r) => Math.abs(z - L.z) < L.len / 2 + r;
 function laserHurts(L) {
-  if (L.type === 'L') return nearZ(P.headL.z, L, BODY_R) && !P.clearG;
+  const d = LT[L.type];
+  if (d.side) { const rel = P.headL.x - L.cx; return nearZ(P.headL.z, L, 0.2) && (d.side < 0 ? rel < SIDE_SAFE : rel > -SIDE_SAFE); }
+  if (d.omni) return nearZ(P.headL.z, L, 0.2) && !P.shieldG;
   return nearZ(P.headL.z, L, 0.22) && P.lowY >= L.thr;
 }
 
-/* ------------------------------------------------------------------ health hearts (step / lean / jump into them) + projectiles */
+/* ------------------------------------------------------------------ mini hearts (headbutt them: 3 make a whole heart) + projectiles */
 const hearts = [], heartQ = [], projs = [];
 const heartShape = new THREE.Shape();
 heartShape.moveTo(0, -0.5);
@@ -656,56 +792,45 @@ heartShape.bezierCurveTo(-0.15, -0.32, -0.5, -0.12, -0.5, 0.15);
 heartShape.bezierCurveTo(-0.5, 0.42, -0.2, 0.55, 0, 0.32);
 heartShape.bezierCurveTo(0.2, 0.55, 0.5, 0.42, 0.5, 0.15);
 heartShape.bezierCurveTo(0.5, -0.12, 0.15, -0.32, 0, -0.5);
-const heartGeo = new THREE.ExtrudeGeometry(heartShape, { depth: 0.2, bevelEnabled: false }).center().scale(0.24, 0.24, 0.24);
-const heartHaloGeo = new THREE.SphereGeometry(0.16, 12, 8);
-// patterns: x is sideways from where you stand, y is height. Built so catching all 12 takes real footwork.
+const heartGeo = new THREE.ExtrudeGeometry(heartShape, { depth: 0.2, bevelEnabled: false }).center().scale(0.18, 0.18, 0.18);
+const heartHaloGeo = new THREE.SphereGeometry(0.13, 12, 8);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// hearts float just above your head, so you hop up into them. Higher and wider apart each stage.
+// (headset must rise: stage 1 about 8 cm; stage 2 up to 12 cm; stage 3 up to 18 cm)
 function heartPattern() {
-  const H = S.standH, chest = H * 0.62, jumpY = H + 0.22, out = [];
-  const kinds = ['zigzag', 'weave', 'helix', 'steps', 'jumparc'];
-  if (S.stage >= 2 || S.loop) kinds.push('split');
-  const k = pick(kinds), m = Math.random() < 0.5 ? 1 : -1;
-  const zz = [-0.55, -0.25, 0.05, 0.35, 0.6, 0.3, 0, -0.3];
-  for (let i = 0; i < HEART_N; i++) {
-    let x = 0, y = chest;
-    if (k === 'zigzag') x = zz[i % 8];
-    else if (k === 'weave') { x = 0.58 * Math.sin(i * 0.8); y = chest + 0.18 * Math.sin(i * 1.6); }
-    else if (k === 'helix') { x = 0.5 * Math.sin(i * 0.9); y = i % 4 === 3 ? jumpY : chest + 0.2 * Math.cos(i * 0.9); }
-    else if (k === 'steps') x = [-0.55, 0, 0.55, 0][Math.floor(i / 2) % 4];
-    else if (k === 'jumparc') { x = -0.5 + i / (HEART_N - 1); if (i === 5 || i === 6) y = jumpY; }
-    else if (k === 'split') x = Math.floor(i / 3) % 2 ? 0.55 : -0.55;
-    out.push({ x: S.cx + m * x, y });
-  }
-  return out;
+  const lv = S.stage + 3 * S.loop, H = S.standH;
+  const sp = lv >= 3 ? 0.55 : (lv >= 2 ? 0.45 : 0.3), sg = Math.random() < 0.5 ? 1 : -1;
+  let xs, rise;
+  if (lv <= 1) { xs = shuffle([-sp, 0, sp]); rise = [0.26, 0.26, 0.26]; }
+  else if (lv === 2) { xs = [-sg * sp, sg * sp, -sg * sp * 0.3]; rise = shuffle([0.26, 0.30, 0.28]); }
+  else { xs = [-sg * sp, sg * sp, -sg * sp]; rise = shuffle([0.26, 0.32, 0.36]); }
+  return xs.map((x, i) => ({ x: S.cx + x, y: H + rise[i] }));
 }
+function heartIv() { const lv = S.stage + 3 * S.loop; return Math.max(0.4, (lv <= 1 ? 0.95 : (lv === 2 ? 0.7 : 0.5)) - 0.05 * S.loop); }
 function startHeartRush() {
   heartQ.length = 0; heartQ.push(...heartPattern());
-  S.heartIv = Math.max(0.24, 0.32 - 0.03 * (S.stage - 1) - 0.02 * S.loop);
-  S.heartEmitT = 0; S.rushActive = true; S.rushGot = 0; S.rushPassed = 0;
-  callout('HEART RUSH!! GRAB THEM ALL!!', '#ffe28a', '#ff4d8a', 1.4);
-  narr(N.health, 2);
+  S.heartIv = heartIv(); S.heartEmitT = 0; S.rushActive = true; S.rushGot = 0; S.rushPassed = 0;
+  callout('HEARTS!! HOP & HEADBUTT!!', '#ffa3ad', '#ff4d5e', 1.2);
 }
 function emitHeart(p) {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(heartGeo, new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true }));
-  const halo = new THREE.Mesh(heartHaloGeo, new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const body = new THREE.Mesh(heartGeo, new THREE.MeshBasicMaterial({ color: 0xff4d5e, transparent: true }));
+  const halo = new THREE.Mesh(heartHaloGeo, new THREE.MeshBasicMaterial({ color: 0xff9aa5, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
   g.add(body, halo); g.position.set(p.x, p.y, SPAWN_Z); world.add(g);
   g.userData.mats = [body.material, halo.material]; g.userData.base = [1, 0.35];
   hearts.push({ g, x: p.x, y: p.y, z: SPAWN_Z, done: false });
 }
 function removeHeart(h) { world.remove(h.g); h.g.userData.mats.forEach(m => m.dispose()); }
 function collectHeart(h) {
-  S.hp = Math.min(100, S.hp + HEART_HP); S.hearts++; S.rushGot++; S.score += 20;
-  beep(660 * Math.pow(2, S.rushGot / 12), 0.1, 'triangle', 0.1);
-  burst(h.x, h.y, h.z, 8, 2);
-  S.evt = '+' + HEART_HP + ' HP'; S.evtT = 0.5;
+  S.hp = Math.min(HP_MAX, S.hp + 1); S.hearts++; S.rushGot++; S.score += 50;
+  beep(660 * Math.pow(2, S.rushGot / 3), 0.12, 'triangle', 0.1); haptic(null, 0.6, 60);
+  burst(h.x, h.y, h.z, 10, 2);
+  S.evt = '+1/3 HEART'; S.evtT = 0.6;
 }
 function endRush() {
   S.rushActive = false;
-  if (S.rushGot >= HEART_N) {
-    S.perfects++; S.hp = Math.min(100, S.hp + HEART_PERFECT); S.score += 300;
-    callout('PERFECT!! ALL 12 HEARTS!!', '#ffe28a', '#ff4d8a', 1.6); narr(7, 2);
-    [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'square', 0.08), i * 90));
-  } else callout(S.rushGot + ' / 12 HEARTS', '#ffe28a', '#ff8a1f', 1.0);
+  if (S.rushGot >= MINI_N) { S.perfects++; S.score += 200; callout('FULL HEART!!', '#ffa3ad', '#ff4d5e', 1.2); narr(N.health, 2); }
+  else callout(S.rushGot + ' / 3 HEARTS', '#ffa3ad', '#ff9f43', 0.9);
 }
 function updateHearts(dt) {
   if (heartQ.length) {
@@ -715,17 +840,18 @@ function updateHearts(dt) {
   for (let i = hearts.length - 1; i >= 0; i--) {
     const h = hearts[i];
     h.z += S.speed * (h.z < LASER_FAST_Z ? LASER_FAST : 1) * dt;      // same motion as the lasers, so they never overlap
-    h.g.position.set(h.x, h.y + Math.sin(S.t * 5 + i) * 0.02, h.z); h.g.rotation.y += dt * 4;
+    h.g.position.set(h.x, h.y + Math.sin(S.t * 5 + i) * 0.015, h.z); h.g.rotation.y += dt * 4;
     let a = Math.min(1, Math.max(0, (h.z - SPAWN_Z) / 4));
     if (h.z > P.headL.z) a *= Math.max(0, 1 - (h.z - P.headL.z) / 1.5);
     h.g.userData.mats.forEach((m, k) => { m.opacity = h.g.userData.base[k] * a; });
-    if (!h.done && h.z >= P.headL.z - 0.02) {                        // the heart reaches your body
+    if (!h.done && h.z >= P.headL.z - 0.02) {                        // the heart reaches your face: is your head on it?
       h.done = true; S.rushPassed++;
-      if (S.phase === 'play' && Math.abs(h.x - P.headL.x) < HEART_R && h.y < P.headL.y + 0.12) { collectHeart(h); removeHeart(h); hearts.splice(i, 1); continue; }
+      // the highest your head got in the last moment counts, so a hop slightly early or late still lands
+      if (S.phase === 'play' && Math.abs(h.x - P.headL.x) < MINI_R && P.hiY >= h.y - HEART_REACH) { collectHeart(h); removeHeart(h); hearts.splice(i, 1); continue; }
     }
     if (h.z > 2) { removeHeart(h); hearts.splice(i, 1); }
   }
-  if (S.rushActive && !heartQ.length && S.rushPassed >= HEART_N) endRush();
+  if (S.rushActive && !heartQ.length && S.rushPassed >= MINI_N) endRush();
 }
 function launchProj(g, from, dmg, big, speed) {
   const to = tmpA.set(0, boss.def ? boss.def.h * 0.5 : 1.8, BOSS_Z);
@@ -738,10 +864,10 @@ function updateProjs(dt) {
     const p = projs[i];
     p.g.position.addScaledVector(p.v, dt); p.g.rotation.x += dt * 9; p.g.rotation.y += dt * 7;
     if (p.g.position.z <= BOSS_Z + 0.8) {
-      hitBoss(p.dmg, p.big);
+      hitBoss(p.dmg, p.big, p.fin);
       if (p.orb && !boss.dead) {
-        S.orbHits++;
-        if (p.super) { bossVoice('hit', 3); for (let k = 0; k < 4; k++) burst((Math.random() - 0.5) * 1.5, 0.5 + Math.random() * boss.def.h, BOSS_Z + 0.8, 30, 6); }
+        if (!p.special) S.orbHits++;
+        if (p.special) { bossVoice('hit', 2); for (let k = 0; k < 3; k++) burst((Math.random() - 0.5) * 1.5, 0.5 + Math.random() * boss.def.h, BOSS_Z + 0.8, 30, 6); }
         else if (Math.random() < (p.big ? 0.6 : 0.18)) { if (Math.random() < 0.55) bossVoice('hit', 1); else narr(N.direct, 1, 0.6); }
       }
       burst(p.g.position.x, p.g.position.y, p.g.position.z, p.big ? 18 : 8, 3);
@@ -751,146 +877,216 @@ function updateProjs(dt) {
   }
 }
 const orbs = [];
-const orbGeo = new THREE.SphereGeometry(0.16, 16, 12), orbHaloGeo = new THREE.SphereGeometry(0.3, 16, 12);
-const heavyRingGeo = new THREE.TorusGeometry(0.27, 0.035, 8, 24);
-function spawnOrb(kind) {
-  const heavy = kind === 'heavy';
+const orbGeo = new THREE.SphereGeometry(0.1, 14, 10), orbHaloGeo = new THREE.SphereGeometry(0.18, 14, 10);
+// small orbs fly in from below, the left wall or the right wall, then hover within reach
+function spawnOrb() {
   const hi = Math.floor(Math.random() * 3);
   const y = S.standH * ORB_Y[hi];
   const x = P.headL.x + (Math.random() * 0.7 - 0.35), z = P.headL.z - 0.45 - Math.random() * 0.15;
+  const from = pick(['bottom', 'left', 'right']);
+  const sx = from === 'left' ? -TW / 2 : (from === 'right' ? TW / 2 : x), sy = from === 'bottom' ? 0 : y;
   const g = new THREE.Group();
-  const core = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: heavy ? 0x6a2cff : 0xe8ffff, transparent: true }));
-  const halo = new THREE.Mesh(orbHaloGeo, new THREE.MeshBasicMaterial({ color: heavy ? 0xff3355 : 0x33e6ff, transparent: true, opacity: 0.4, depthWrite: false }));
-  g.add(core, halo); const mats = [core.material, halo.material], base = [1, 0.4];
-  if (heavy) {
-    core.scale.setScalar(1.3);
-    const ring = new THREE.Mesh(heavyRingGeo, new THREE.MeshBasicMaterial({ color: 0xff3355, transparent: true }));
-    const lab = labelSprite('⚠ HIT HARD!', '#ff9aa8'); lab.scale.set(0.95, 0.24, 1); lab.position.set(0, 0.42, 0);
-    g.add(ring, lab); mats.push(ring.material, lab.material); base.push(1, 1);
-  }
-  g.position.set(x, 0, z); world.add(g);
-  g.userData.mats = mats; g.userData.base = base;
-  orbs.push({ g, x, y, z, hi, age: 0, heavy, dmg: heavy ? HEAVY_DMG : ORB_DMG, life: heavy ? ORB_LIFE * 1.4 : ORB_LIFE, touch: { left: false, right: false }, wob: 0 });
-  beep(heavy ? 220 : 520 + hi * 160, 0.1, heavy ? 'square' : 'triangle', 0.05, heavy ? 160 : 900 + hi * 160);
+  const core = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: 0xe8ffff, transparent: true }));
+  const halo = new THREE.Mesh(orbHaloGeo, new THREE.MeshBasicMaterial({ color: 0x33e6ff, transparent: true, opacity: 0.45, depthWrite: false }));
+  g.add(core, halo); g.position.set(sx, sy, z); world.add(g);
+  g.userData.mats = [core.material, halo.material]; g.userData.base = [1, 0.45];
+  orbs.push({ g, x, y, z, sx, sy, hi, age: 0, dmg: ORB_DMG, life: ORB_LIFE });
+  beep(520 + hi * 160, 0.08, 'triangle', 0.05, 900 + hi * 160);
 }
 function removeOrb(o) { world.remove(o.g); o.g.userData.mats.forEach(m => m.dispose()); }
 function punchOrb(o, h) {
-  haptic(h); S.score += o.heavy ? 150 : 40; S.punches++;
-  if (o.heavy) { S.heavies++; callout(pick(['HEAVY HIT!!', 'SMAAASH!!', 'POWER PUNCH!!']), '#ff9aa8', '#ff2d55', 0.9); sfx('boss', 0.6, () => beep(140, 0.2, 'sawtooth', 0.15, 60)); }
-  else { sfx('crate', 0.6, () => beep(1100, 0.06, 'square', 0.07)); if (Math.random() < 0.2) callout(pick(['HYPER PUNCH!!', 'TAKE THIS!!', 'SUPER FIST!!', 'ORYAAAA!!']), '#9ff', '#2aa7ff', 0.7); }
+  haptic(h, 0.7, 80); S.score += 40; S.punches++;
+  sfx('crate', 0.6, () => beep(1100, 0.06, 'square', 0.07));
+  if (Math.random() < 0.2) callout(pick(['TAKE THIS!!', 'ORYAAAA!!', 'HYPER PUNCH!!']), '#bfeaff', '#2aa7ff', 0.6);
   const i = orbs.indexOf(o); if (i >= 0) orbs.splice(i, 1);
   o.g.userData.mats.forEach((m, k) => { m.opacity = o.g.userData.base[k]; });
-  const pr = launchProj(o.g, o.g.position.clone(), o.dmg, o.heavy, 22); pr.orb = true;
-  o.g.children.forEach(ch => { if (ch.isSprite) ch.visible = false; });
+  const pr = launchProj(o.g, o.g.position.clone(), o.dmg, false, 22); pr.orb = true;
 }
 function updateOrbs(dt) {
-  S.hardCD = Math.max(0, S.hardCD - dt);
   for (let i = orbs.length - 1; i >= 0; i--) {
     const o = orbs[i]; o.age += dt;
-    const rise = Math.min(1, o.age / 0.6), e = 1 - Math.pow(1 - rise, 3);
-    const bob = o.age > 0.6 ? Math.sin(o.age * 6) * 0.025 : 0;
-    if (o.wob > 0) o.wob = Math.max(0, o.wob - dt * 3);
-    o.g.position.set(o.x + Math.sin(o.age * 60) * 0.05 * o.wob, o.y * e + bob, o.z);
-    o.g.rotation.y += dt * 3;
+    const k = Math.min(1, o.age / 0.5), e = 1 - Math.pow(1 - k, 3);
+    const bob = o.age > 0.5 ? Math.sin(o.age * 6) * 0.02 : 0;
+    o.g.position.set(o.sx + (o.x - o.sx) * e, o.sy + (o.y - o.sy) * e + bob, o.z);
     const left = o.life - o.age;
-    const vis = left < 0.8 ? (Math.sin(o.age * 28) > 0 ? 1 : 0.25) : 1;
-    o.g.userData.mats.forEach((m, k) => { m.opacity = o.g.userData.base[k] * vis; });
-    if (S.phase === 'play' && o.age > 0.35) {
+    const vis = left < 0.7 ? (Math.sin(o.age * 28) > 0 ? 1 : 0.25) : 1;
+    o.g.userData.mats.forEach((m, j) => { m.opacity = o.g.userData.base[j] * vis; });
+    if (S.phase === 'play' && o.age > 0.3) {
       let hit = null;
       for (const h of ['left', 'right']) {
-        const H = P.hl[h], sp = H.v.length();
-        const touching = H.ok && H.pos.distanceTo(o.g.position) < PUNCH_REACH * (o.heavy ? 1.25 : 1);
-        if (!o.heavy) { if (touching && sp > PUNCH_SPEED) hit = h; }
-        else if (touching && sp >= HEAVY_SPEED) hit = h;
-        else if (touching && !o.touch[h] && sp > 0.8) {       // too soft: it just clanks and wobbles
-          o.wob = 1; haptic(h); beep(180, 0.12, 'square', 0.12, 120);
-          if (S.hardCD <= 0) { callout('HARDER!!', '#ff9aa8', '#ff2d55', 0.6); S.hardCD = 1.2; }
-        }
-        o.touch[h] = touching;
-        if (hit) break;
+        const H = P.hl[h];
+        if (H.ok && H.pos.distanceTo(o.g.position) < PUNCH_REACH * 0.85 && H.v.length() > PUNCH_SPEED) { hit = h; break; }
       }
       if (hit) { punchOrb(o, hit); continue; }
     }
-    if (left <= 0) { burst(o.x, o.g.position.y, o.z, 10, 2); removeOrb(o); orbs.splice(i, 1); }
+    if (left <= 0) { burst(o.g.position.x, o.g.position.y, o.z, 8, 2); removeOrb(o); orbs.splice(i, 1); }
+  }
+}
+// don't send orbs while you're chasing hearts or getting down for a squat / plank / hold
+function orbBlocked() {
+  if (S.rushActive || heartQ.length) return true;
+  const eta = z => z < LASER_FAST_Z ? (LASER_FAST_Z - z) / (S.speed * LASER_FAST) - LASER_FAST_Z / S.speed : -z / S.speed;
+  for (const L of lasers) {
+    if (!(isPlank(L.type) || L.type === 'S' || LT[L.type].hold)) continue;
+    const a = eta(Math.min(0, L.z + L.len / 2)), b = eta(Math.min(0, L.z - L.len / 2 - 0.3));
+    if (a < ORB_LIFE + 0.8 && b > -0.5) return true;
+  }
+  return false;
+}
+
+/* ------------------------------------------------------------------ YOUR TURN: the power orb (hit it hard; a meter shows how hard) */
+const tmpAway = new THREE.Vector3();
+// a punch 're-arms' once your fist leaves the orb, or as soon as it starts pulling back away from it
+function rearmed(H, c, d, outR) { if (!H.ok) return true; const away = tmpAway.subVectors(H.pos, c).normalize().dot(H.v); return d > outR || away > 0.6; }
+const powerOf = sp => Math.max(0, Math.min(1, (sp - 1) / 6));      // 1 m/s = 0%, 7 m/s = 100%
+const PW_MIN = powerOf(HEAVY_SPEED);
+const special = { on: false, g: null, t: 0, touch: { left: false, right: false }, wob: 0, shown: 0, target: 0, holdT: 0, drawT: 0, weakCD: 0 };
+const meter = makePanel(0.34, 1.0, 128, 384);
+meter.mesh.visible = false; world.add(meter.mesh);
+const specGeo = new THREE.SphereGeometry(0.2, 20, 14), specHaloGeo = new THREE.SphereGeometry(0.34, 20, 14), specRingGeo = new THREE.TorusGeometry(0.3, 0.03, 8, 28);
+function drawMeter() {
+  const { ctx, pw, ph } = meter;
+  ctx.clearRect(0, 0, pw, ph);
+  hudFrame(ctx, 6, 6, pw - 12, ph - 12, '#5fd4ff', 'rgba(4,12,24,.85)');
+  const x = 30, w = pw - 60, top = 70, bot = ph - 22, hh = bot - top;
+  box(ctx, x, top, w, hh, 10, 'rgba(255,255,255,.12)');
+  const g = ctx.createLinearGradient(0, bot, 0, top); g.addColorStop(0, '#5dffb0'); g.addColorStop(0.5, '#ffd27a'); g.addColorStop(1, '#ff4d5e');
+  if (special.shown > 0.01) box(ctx, x, bot - hh * special.shown, w, hh * special.shown, 10, g);
+  const my = bot - hh * PW_MIN;
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - 8, my - 3, w + 16, 6);
+  ctx.font = `700 22px ${BODY}`; ctx.textAlign = 'center'; ctx.fillText('MIN', pw / 2, my - 8);
+  fancyText(ctx, Math.round(special.target * 100) + '%', pw / 2, 54, 34, special.target >= PW_MIN ? '#e6f4ff' : '#ff9aa5', special.target >= PW_MIN ? '#5fd4ff' : '#ff4d5e', 'center', pw - 24);
+  meter.tex.needsUpdate = true;
+}
+function spawnSpecial() {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(specGeo, new THREE.MeshBasicMaterial({ color: 0x22456e, transparent: true }));
+  const halo = new THREE.Mesh(specHaloGeo, new THREE.MeshBasicMaterial({ color: 0xff4d5e, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const ring = new THREE.Mesh(specRingGeo, new THREE.MeshBasicMaterial({ color: 0xff4d5e, transparent: true }));
+  const lab = labelSprite('POWER PUNCH!', '#ff9aa5'); lab.scale.set(1.1, 0.27, 1); lab.position.set(0, 0.45, 0);
+  g.add(core, halo, ring, lab); g.userData.mats = [core.material, halo.material, ring.material, lab.material];
+  const x = S.cx, y = S.standH * 0.66, z = P.headL.z - 0.55;
+  g.position.set(x, y, z); world.add(g);
+  Object.assign(special, { on: true, g, ring, x, y, z, t: 0, touch: { left: false, right: false }, wob: 0, shown: 0, target: 0, holdT: 0, drawT: 0, weakCD: 0 });
+  meter.mesh.position.set(x + 0.55, y + 0.05, z); meter.mesh.visible = true; S.meterT = 0; drawMeter();
+  callout('OUR TURN!! POWER PUNCH!!', '#bfeaff', '#2aa7ff', 1.3); narr(N.turn, 3);
+}
+function specialPunch(sp, h) {
+  const pw = powerOf(sp);
+  special.target = pw; special.holdT = 1.1; special.drawT = 0; S.bestPower = Math.max(S.bestPower, pw);
+  haptic(h);
+  if (sp >= HEAVY_SPEED) {
+    const dmg = Math.round(10 + 15 * Math.min(1, (sp - HEAVY_SPEED) / (7 - HEAVY_SPEED)));
+    const g = special.g; g.children.forEach(ch => { if (ch.isSprite) ch.visible = false; });
+    const pr = launchProj(g, g.position.clone(), dmg, true, 20); pr.orb = true; pr.special = true;
+    special.on = false; S.meterT = 1.6; S.punches++;
+    callout(Math.round(pw * 100) + '% POWER!! ' + dmg + ' DMG!!', '#e6f4ff', '#ff4d5e', 1.2);
+    sfx('boss', 0.6, () => beep(140, 0.2, 'sawtooth', 0.15, 60));
+  } else {
+    special.wob = 1; beep(180, 0.12, 'square', 0.12, 120);
+    if (special.weakCD <= 0) { callout('TOO WEAK!! ' + Math.round(pw * 100) + '%', '#ff9aa5', '#ff4d5e', 0.7); special.weakCD = 0.8; }
+  }
+}
+function updateSpecial(dt) {
+  if (special.holdT > 0) { special.holdT -= dt; special.shown += (special.target - special.shown) * Math.min(1, dt * 14); }
+  else special.shown = Math.max(0, special.shown - dt * 0.7);
+  special.drawT -= dt;
+  if (meter.mesh.visible && special.drawT <= 0) { drawMeter(); special.drawT = 0.05; }
+  if (!special.on) {
+    if (S.meterT > 0) { S.meterT -= dt; if (S.meterT <= 0) meter.mesh.visible = false; }
+    return;
+  }
+  special.t += dt; special.weakCD = Math.max(0, special.weakCD - dt); special.wob = Math.max(0, special.wob - dt * 4);
+  const g = special.g, now = performance.now() / 1000;
+  g.position.set(special.x + Math.sin(now * 55) * 0.05 * special.wob, special.y + Math.sin(now * 2) * 0.03, special.z);
+  special.ring.rotation.x += dt * 2; special.ring.rotation.y += dt * 3;
+  if (S.phase === 'play') for (const h of ['left', 'right']) {
+    const H = P.hl[h], d = H.ok ? H.pos.distanceTo(g.position) : 9, sp = H.v.length();
+    const inside = d < 0.34;
+    if (inside && !special.touch[h] && sp > 0.8) { specialPunch(sp, h); if (!special.on) return; }
+    special.touch[h] = inside ? true : (rearmed(H, g.position, d, 0.42) ? false : special.touch[h]);
+  }
+  if (special.t > SPECIAL_TIME) {
+    burst(g.position.x, g.position.y, g.position.z, 20, 3);
+    world.remove(g); g.userData.mats.forEach(m => m.dispose());
+    special.on = false; S.meterT = 0.6;
+    callout('TIME UP!!', '#ff8f99', '#ff3b4b', 0.9); beep(300, 0.5, 'sawtooth', 0.12, 80);
   }
 }
 
-/* ------------------------------------------------------------------ SUPER ATTACK: punch it again and again; harder punches drain its bar faster */
-const superAtk = { on: false, g: null, hp: 0, t: 0, touch: { left: false, right: false }, wob: 0, bonus: 0, last: 0, lastT: 0, drawT: 0 };
-const superBar = makePanel(1.0, 0.2, 512, 102);
-superBar.mesh.visible = false; world.add(superBar.mesh);
-const superGeo = new THREE.SphereGeometry(0.3, 24, 16), superHaloGeo = new THREE.SphereGeometry(0.5, 20, 14), superRingGeo = new THREE.TorusGeometry(0.42, 0.03, 8, 32);
-function drawSuperBar() {
-  const { ctx, pw, ph } = superBar;
+/* ------------------------------------------------------------------ FINISHER: at 20% health, land N punches before time runs out */
+const fin = { on: false, g: null, t: 0, n: 0, need: 50, lim: 14, touch: { left: false, right: false }, wob: 0, drawT: 0 };
+const finBar = makePanel(1.2, 0.36, 512, 154);
+finBar.mesh.visible = false; world.add(finBar.mesh);
+const finGeo = new THREE.SphereGeometry(0.28, 24, 16), finHaloGeo = new THREE.SphereGeometry(0.46, 20, 14), finRingGeo = new THREE.TorusGeometry(0.4, 0.03, 8, 32);
+function drawFinBar() {
+  const { ctx, pw, ph } = finBar;
   ctx.clearRect(0, 0, pw, ph);
-  box(ctx, 6, 6, pw - 12, ph - 12, 40, 'rgba(26,0,51,.75)', '#fff36b', 5);
-  const r = Math.max(0, superAtk.hp / SUPER_HP);
-  const g = ctx.createLinearGradient(16, 0, pw - 16, 0); g.addColorStop(0, '#ff2d95'); g.addColorStop(1, '#ffe14a');
-  if (r > 0) box(ctx, 16, 16, (pw - 32) * r, ph - 32, 34, g);
-  ctx.font = 'italic 900 44px Impact, "Arial Black", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  const txt = superAtk.lastT > 0 ? '-' + superAtk.last + '!!' : 'SUPER ' + Math.max(0, Math.ceil(SUPER_TIME - superAtk.t)) + 's';
-  ctx.lineWidth = 9; ctx.strokeStyle = '#1a0033'; ctx.strokeText(txt, pw / 2, ph / 2 + 16);
-  ctx.fillStyle = '#fff'; ctx.fillText(txt, pw / 2, ph / 2 + 16);
-  superBar.tex.needsUpdate = true;
+  hudFrame(ctx, 6, 6, pw - 12, ph - 12, '#ffb547', 'rgba(4,12,24,.85)');
+  fancyText(ctx, fin.n + ' / ' + fin.need, pw / 2, 80, 56, '#e6f4ff', '#ffb547', 'center', pw - 60);
+  const r = Math.max(0, 1 - fin.t / fin.lim);
+  box(ctx, 24, 104, pw - 48, 28, 14, 'rgba(255,255,255,.15)');
+  box(ctx, 24, 104, (pw - 48) * r, 28, 14, r > 0.3 ? '#5dffb0' : '#ff4d5e');
+  finBar.tex.needsUpdate = true;
 }
-function spawnSuper(bonus) {
+function spawnFinisher() {
+  const k = Math.min(2, S.stage - 1);
   const g = new THREE.Group();
-  const core = new THREE.Mesh(superGeo, new THREE.MeshBasicMaterial({ color: 0xfff3a0, transparent: true }));
-  const halo = new THREE.Mesh(superHaloGeo, new THREE.MeshBasicMaterial({ color: 0xff4fb8, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
-  const ring = new THREE.Mesh(superRingGeo, new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true }));
-  const lab = labelSprite('★ PUNCH! PUNCH! ★', '#ffe28a'); lab.scale.set(1.3, 0.32, 1); lab.position.set(0, -0.5, 0);
-  g.add(core, halo, ring, lab);
-  g.userData.mats = [core.material, halo.material, ring.material, lab.material];
-  const x = S.cx, y = S.standH * 0.66, z = P.headL.z - 0.65;
+  const core = new THREE.Mesh(finGeo, new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true }));
+  const halo = new THREE.Mesh(finHaloGeo, new THREE.MeshBasicMaterial({ color: 0x7fcfff, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const ring = new THREE.Mesh(finRingGeo, new THREE.MeshBasicMaterial({ color: 0xffb547, transparent: true }));
+  const lab = labelSprite('★ PUNCH! PUNCH! PUNCH! ★', '#ffd58a'); lab.scale.set(1.5, 0.36, 1); lab.position.set(0, -0.5, 0);
+  g.add(core, halo, ring, lab); g.userData.mats = [core.material, halo.material, ring.material, lab.material];
+  const x = S.cx, y = S.standH * 0.66, z = P.headL.z - 0.6;
   g.position.set(x, y, z); world.add(g);
-  Object.assign(superAtk, { on: true, g, x, y, z, hp: SUPER_HP, t: 0, touch: { left: false, right: false }, wob: 0, bonus, last: 0, lastT: 0, drawT: 0 });
-  superBar.mesh.position.set(x, y + 0.5, z); superBar.mesh.visible = true; drawSuperBar();
-  callout('SUPER ATTACK!! PUNCH IT HARD!!', '#ffe28a', '#ff4fb8', 1.5); narr(N.super, 3);
+  Object.assign(fin, { on: true, g, ring, x, y, z, t: 0, n: 0, need: FIN_N[k] + 10 * S.loop, lim: FIN_T[k], touch: { left: false, right: false }, wob: 0, drawT: 0 });
+  finBar.mesh.position.set(x, y + 0.55, z); finBar.mesh.visible = true; drawFinBar();
+  callout('FINISHER!! ' + fin.need + ' PUNCHES!!', '#ffd58a', '#5fd4ff', 1.6); narr(N.super, 3);
   beep(200, 0.6, 'sawtooth', 0.12, 1200);
 }
-function endSuper() { superAtk.on = false; superBar.mesh.visible = false; }
-function superRelease() {
-  const dmg = 25 + 5 * (S.stage - 1) + superAtk.bonus;
-  const g = superAtk.g; g.children.forEach(ch => { if (ch.isSprite) ch.visible = false; }); g.scale.setScalar(1.4);
-  const pr = launchProj(g, g.position.clone(), dmg, true, 16); pr.orb = true; pr.super = true;
-  endSuper(); S.supers++; S.score += 500;
-  callout('SUPER ATTACK!! ' + dmg + ' DAMAGE!!', '#ffe28a', '#ff4fb8', 1.6);
-  haptic(); [392, 523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'square', 0.1), i * 60));
-}
-function superFizzle() {
-  burst(superAtk.g.position.x, superAtk.g.position.y, superAtk.g.position.z, 24, 3);
-  world.remove(superAtk.g); superAtk.g.userData.mats.forEach(m => m.dispose());
-  endSuper(); callout('TOO SLOW!!', '#ff9a9a', '#ff2d2d', 1.0); beep(300, 0.5, 'sawtooth', 0.12, 80);
-}
-function updateSuper(dt) {
-  if (!superAtk.on) return;
-  superAtk.t += dt; superAtk.lastT = Math.max(0, superAtk.lastT - dt); superAtk.wob = Math.max(0, superAtk.wob - dt * 4);
-  const g = superAtk.g, c = g.position, now = performance.now() / 1000;
-  g.scale.setScalar(1 + 0.05 * Math.sin(now * 8) + 0.25 * superAtk.wob);
-  g.children[2].rotation.x += dt * 3; g.children[2].rotation.y += dt * 2;
-  c.set(superAtk.x + Math.sin(now * 50) * 0.04 * superAtk.wob, superAtk.y + Math.sin(now * 2) * 0.03, superAtk.z);
+function endFinisher() { fin.on = false; finBar.mesh.visible = false; }
+function updateFinisher(dt) {
+  if (!fin.on) return;
+  fin.t += dt; fin.wob = Math.max(0, fin.wob - dt * 6);
+  const g = fin.g, now = performance.now() / 1000;
+  g.scale.setScalar(1 + 0.04 * Math.sin(now * 8) + 0.15 * fin.wob);
+  fin.ring.rotation.x += dt * 3; fin.ring.rotation.y += dt * 2;
+  g.position.set(fin.x + Math.sin(now * 50) * 0.03 * fin.wob, fin.y + Math.sin(now * 2) * 0.03, fin.z);
   if (S.phase === 'play') for (const h of ['left', 'right']) {
-    const H = P.hl[h], sp = H.v.length();
-    const touching = H.ok && H.pos.distanceTo(c) < 0.42;
-    if (touching && !superAtk.touch[h] && sp > 1.2) {           // a fresh punch: damage grows with punch speed
-      const dmg = Math.round(Math.min(40, Math.max(5, (sp - 1.0) * 11)));
-      superAtk.hp -= dmg; superAtk.wob = 1; superAtk.last = dmg; superAtk.lastT = 0.5; S.punches++;
-      haptic(h); beep(220 + dmg * 22, 0.1, 'square', 0.12);
-      burst(c.x, c.y, c.z, 8 + Math.round(dmg / 2), 2 + dmg / 10);
-      if (dmg >= 30) callout('MEGA HIT!!', '#ffe28a', '#ff4fb8', 0.5);
-      superAtk.drawT = 0;
+    const H = P.hl[h], d = H.ok ? H.pos.distanceTo(g.position) : 9, sp = H.v.length();
+    const inside = d < 0.36;
+    if (inside && !fin.touch[h] && sp > 1.0) {        // each fresh punch counts; pull your fist back out between punches
+      fin.n++; fin.wob = 1; S.punches++; fin.drawT = 0;
+      haptic(h, 0.6, 40); beep(300 + Math.min(fin.n, 100) * 9, 0.05, 'square', 0.07);
+      if (fin.n % 10 === 0 && fin.n < fin.need) callout(fin.n + '!!', '#ffd58a', '#5fd4ff', 0.5);
+      burst(g.position.x, g.position.y, g.position.z, 5, 2);
     }
-    superAtk.touch[h] = touching;
+    fin.touch[h] = inside ? true : (rearmed(H, g.position, d, 0.45) ? false : fin.touch[h]);
   }
-  if (superAtk.hp <= 0) { superRelease(); return; }
-  if (superAtk.t > SUPER_TIME) { superFizzle(); return; }
-  superAtk.drawT -= dt; if (superAtk.drawT <= 0) { drawSuperBar(); superAtk.drawT = 0.1; }
+  if (fin.n >= fin.need) {
+    g.children.forEach(ch => { if (ch.isSprite) ch.visible = false; }); g.scale.setScalar(1.6);
+    const pr = launchProj(g, g.position.clone(), boss.hp + 1, true, 16); pr.orb = true; pr.special = true; pr.fin = true;
+    endFinisher(); S.score += 1000;
+    callout('FINISHER!!!', '#ffd58a', '#5fd4ff', 1.8); haptic();
+    [392, 523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'square', 0.1), i * 60));
+    return;
+  }
+  if (fin.t >= fin.lim) {
+    burst(g.position.x, g.position.y, g.position.z, 24, 3);
+    world.remove(g); g.userData.mats.forEach(m => m.dispose());
+    endFinisher(); S.finFails++;
+    callout('FAILED!! ONE MORE ROUND!!', '#ff8f99', '#ff3b4b', 1.6); narr(N.hang, 2); bossVoice('phit', 2);
+    return;
+  }
+  fin.drawT -= dt; if (fin.drawT <= 0) { drawFinBar(); fin.drawT = 0.08; }
 }
 function clearHazards() {
   for (const o of orbs) removeOrb(o); orbs.length = 0;
   for (const L of lasers) removeLaser(L); lasers.length = 0;
   for (const h of hearts) removeHeart(h); hearts.length = 0; heartQ.length = 0; S.rushActive = false;
-  if (superAtk.on) { world.remove(superAtk.g); superAtk.g.userData.mats.forEach(m => m.dispose()); endSuper(); }
+  if (special.on) { world.remove(special.g); special.g.userData.mats.forEach(m => m.dispose()); special.on = false; }
+  meter.mesh.visible = false; S.meterT = 0;
+  if (fin.on) { world.remove(fin.g); fin.g.userData.mats.forEach(m => m.dispose()); endFinisher(); }
   for (const p of projs) { world.remove(p.g); if (p.g.userData.mats) p.g.userData.mats.forEach(m => m.dispose()); } projs.length = 0;
 }
 
@@ -991,12 +1187,12 @@ const Music = {
 };
 
 /* ------------------------------------------------------------------ haptics / flash */
-function haptic(hand) {
+function haptic(hand, v = 1, ms = 250) {
   const s = renderer.xr.getSession && renderer.xr.getSession();
   if (!s) return;
   for (const src of s.inputSources) {
     if (hand && src.handedness !== hand) continue;
-    src.gamepad?.hapticActuators?.[0]?.pulse?.(1, 250);
+    src.gamepad?.hapticActuators?.[0]?.pulse?.(v, ms);
   }
 }
 
@@ -1100,8 +1296,9 @@ const K = {}; let jumpT = -1, baseY = 1.7, punchT = -1, punchDur = 0.22, deskLea
 const punchTo = new THREE.Vector3();
 function deskPunch(hi) {
   if (punchT >= 0) return;
-  const o = orbs.filter(q => q.hi === hi).sort((a, b) => b.age - a.age)[0];
-  if (superAtk.on) punchTo.copy(superAtk.g.position);
+  const o = orbs.filter(q => q.hi === hi && q.age > 0.3).sort((a, b) => b.age - a.age)[0];
+  if (fin.on) punchTo.copy(fin.g.position);
+  else if (special.on) punchTo.copy(special.g.position);
   else if (o) punchTo.set(o.x, o.y, o.z); else punchTo.set(0.15 + deskLean, S.standH * ORB_Y[hi], -0.55);
   punchDur = (K.ShiftLeft || K.ShiftRight) ? 0.6 : 0.22;
   punchT = 0;
@@ -1148,9 +1345,11 @@ function sampleDesk(dt) {
   deskLean = Math.max(-0.75, Math.min(0.75, deskLean + dir * 1.8 * dt));
   P.head.set(deskLean, baseY + jy, 0);
   const hy = P.head.y - 0.45;
-  const rp = new THREE.Vector3(0.18 + deskLean, hy, -0.25);
+  const rp = new THREE.Vector3(0.18 + deskLean, hy, -0.1);
   if (punchT >= 0) { punchT += dt; const u = punchT / punchDur; if (u >= 1) punchT = -1; else rp.lerp(punchTo, Math.sin(Math.PI * u)); }
-  P.ctrl = { left: { pos: new THREE.Vector3(-0.18 + deskLean, hy, -0.25), ok: true, isHand: false }, right: { pos: rp, ok: true, isHand: false } };
+  const lp = new THREE.Vector3(-0.18 + deskLean, hy, -0.1);
+  if (K.KeyW) { lp.set(-0.2 + deskLean, P.head.y + 0.22, -0.3); if (punchT < 0) rp.set(0.2 + deskLean, P.head.y + 0.22, -0.3); }
+  P.ctrl = { left: { pos: lp, ok: true, isHand: false }, right: { pos: rp, ok: true, isHand: false } };
   camera.position.copy(P.head);
 }
 function samplePlayer(frame, dt) {
@@ -1178,16 +1377,34 @@ function samplePlayer(frame, dt) {
 
   // the lowest your head has been very recently (a 1 m/s rise allowance forgives tiny bobs as a beam passes)
   P.lowY = Math.min(P.headL.y, P.lowY + dt * 1.0);
+  P.hiY = Math.max(P.headL.y, (P.hiY === undefined ? P.headL.y : P.hiY) - dt * 1.0);   // highest your head has been very recently
   if (S.phase === 'play' && P.headL.y < thrOf('P')) S.plankTime += dt;
 
   P.airT = lifted ? 0.35 : Math.max(0, P.airT - dt);
   P.crouchT = crouched ? 0.10 : Math.max(0, P.crouchT - dt);
   P.clearG = P.airT > 0; P.crouchG = P.crouchT > 0;
+  // SHIELD = both hands up, at about forehead height or higher, not far from your head.
+  // Controllers held overhead can leave the headset cameras' view: their estimated position still counts,
+  // and a hand that vanishes while up keeps counting for a moment.
+  let upN = 0;
+  for (const h of ['left', 'right']) {
+    const c = P.ctrl[h];
+    let up = false;
+    if (c && c.pos) {
+      const dxz = Math.hypot(c.pos.x - P.head.x, c.pos.z - P.head.z);
+      up = c.pos.y > P.head.y - 0.08 && dxz < 0.8;
+    }
+    P.upT[h] = up ? 0.5 : (c && c.pos ? 0 : Math.max(0, P.upT[h] - dt));
+    if (up || P.upT[h] > 0) upN++;
+  }
+  P.shield = upN === 2;
+  P.shieldT = P.shield ? 0.15 : Math.max(0, P.shieldT - dt); P.shieldG = P.shieldT > 0;
 
   // slowly re-centre standing height and centre line, so small drifts don't trigger jumps or leans
   if (S.phase === 'play' || S.phase === 'intro') {
     if (!crouched && Math.abs(headRise) < 0.05 && Math.abs(P.vy) < 0.1) S.standH += (P.headL.y - S.standH) * Math.min(1, dt * 0.3);
-    if (!hearts.length && !heartQ.length) S.cx += (P.headL.x - S.cx) * Math.min(1, dt * 0.4);
+    if (!hearts.length && !heartQ.length && !lasers.some(L => LT[L.type].side && !L.done)) S.cx += (P.headL.x - S.cx) * Math.min(1, dt * 0.3);
+    S.cx = Math.max(-0.25, Math.min(0.25, S.cx));
   }
   if (S.hitFlashT > 0) S.hitFlashT -= dt;
   updateGuides();
@@ -1196,8 +1413,8 @@ function samplePlayer(frame, dt) {
 /* ------------------------------------------------------------------ game flow */
 function setPhase(p) { S.phase = p; S.needMsg = true; }
 function resetRun() {
-  Object.assign(S, { t: 0, stage: 1, lastPh: 0, speed: 3, hp: 100, score: 0, combo: 0, invuln: 0, jumps: 0, ducks: 0,
-    squats: 0, planks: 0, plankTime: 0, hits: 0, crates: 0, orbHits: 0, punches: 0, endT: 0, cx: 0, superOrbs: 0, superLeft: 0, nextType: null, hearts: 0, perfects: 0, heavies: 0, supers: 0, heartDone: false, rushActive: false, superPending: false, turn: 'attack', waveLeft: 0, orbsLeft: 0, turnT: 0, narrCool: 0, spawnTimer: 2, crateTimer: 4, lastLen: 0.3,
+  Object.assign(S, { t: 0, stage: 1, lastPh: 0, speed: 3, hp: HP_MAX, score: 0, combo: 0, invuln: 0, jumps: 0, ducks: 0,
+    squats: 0, planks: 0, plankTime: 0, hits: 0, crates: 0, orbHits: 0, punches: 0, endT: 0, cx: 0, superOrbs: 0, superLeft: 0, nextType: null, sides: 0, bestPower: 0, finFails: 0, meterT: 0, blocks: 0, chainNext: false, hearts: 0, perfects: 0, heavies: 0, supers: 0, heartDone: false, rushActive: false, superPending: false, turn: 'attack', waveLeft: 0, orbsLeft: 0, turnT: 0, narrCool: 0, spawnTimer: 2, crateTimer: 4, lastLen: 0.3,
     lastType: null, lastWasHold: false, evt: '', evtT: 0 });
   clearHazards(); Music.setLevel(1);
 }
@@ -1213,7 +1430,7 @@ function startStage(n) {
   S.stage = n; S.lastPh = 0; clearHazards(); setupBoss(n - 1);
   S.phase = 'intro'; S.spawnTimer = 1.6; S.combo = 0;
   startCutin(true); S.introLen = S.introT = Math.max(3.2, cut.dur + 0.2);
-  callout('STAGE ' + n + '!!', '#fff36b', '#ff4d4d', 1.4); bossVoice('intro', 2);
+  callout('STAGE ' + n + '!!', '#e6f4ff', '#ff4d5e', 1.4); bossVoice('intro', 2);
   Music.setLevel(n);
 }
 function placeWorld() {
@@ -1228,9 +1445,9 @@ function placeWorld() {
 function hitLaser(L) {
   L.hit = true;
   if (S.invuln > 0) return;
-  S.hp -= 25; S.invuln = 1.0; S.combo = 0; S.hits++; S.hitFlashT = 0.4;
+  S.hp -= 3; S.invuln = 1.0; S.combo = 0; S.hits++; S.hitFlashT = 0.4;
   flashT = 1; haptic(); sfx('hit', 0.9, () => beep(160, 0.35, 'sawtooth', 0.18, 60)); Music.duck();
-  callout(pick(['OUCH!!', 'ARGH!!', 'NOOO!!']), '#ff9a9a', '#ff2d2d', 0.8);
+  callout(pick(['OUCH!!', 'ARGH!!', 'NOOO!!']), '#ff8f99', '#ff3b4b', 0.8);
   if (S.hp > 0) { if (Math.random() < 0.55) bossVoice('phit', 1); else narr(N.ouch, 1, 0.7); }
   if (S.hp <= 0) gameOver();
 }
@@ -1238,20 +1455,26 @@ function cleanPass(L) {
   const hold = !!LT[L.type].hold;
   S.score += Math.round((isPlank(L.type) ? 250 : (hold ? 150 : (L.type === 'S' ? 130 : 100))) * (1 + Math.min(S.combo, 9) * 0.1));
   S.combo++;
-  if (L.type === 'L') S.jumps++;
-  else if (isPlank(L.type)) { S.planks++; S.superOrbs++; callout('SUPER ATTACK CHARGED!!', '#ffe28a', '#ff8a1f', 1.1); }
+  if (isOmni(L.type)) {
+    S.blocks++; shieldFlash = 1; haptic(null, 0.8, 120);
+    burst(P.headL.x, P.headL.y, P.headL.z - 0.45, 26, 3);
+    beep(1400, 0.08, 'square', 0.08); beep(700, 0.25, 'triangle', 0.1, 1800);
+    if (Math.random() < 0.6) callout(pick(['BLOCKED!!', 'SHIELD UP!!', 'DEFLECTED!!']), '#d9c4ff', '#9b7dff', 0.7);
+  }
+  else if (isSide(L.type)) S.sides++;
+  else if (isPlank(L.type)) S.planks++;
   else if (L.type === 'S') S.squats++;
   else S.ducks++;
   beep(660 + Math.min(S.combo, 10) * 40, 0.12, 'triangle', 0.1);
-  sfx(L.type === 'L' ? 'jump' : 'duck', 0.7);
+  if (!isOmni(L.type)) sfx(isSide(L.type) ? 'jump' : 'duck', 0.7);
   narr(N.great, 1, 0.45);
-  if (S.combo > 0 && S.combo % 5 === 0) callout('COMBO x' + S.combo + '!!', '#fff36b', '#ff4d4d', 0.9);
+  if (S.combo > 0 && S.combo % 5 === 0) callout('COMBO x' + S.combo + '!!', '#e6f4ff', '#ff4d5e', 0.9);
 }
 function bossDown() {
   boss.dead = true; boss.dirty = true; S.phase = 'ko'; S.koT = 3.8; S.needMsg = false;
   clearHazards();
-  S.score += 500 * S.stage; S.hp = Math.min(100, S.hp + 25);
-  callout('K.O.!!', '#ff9a9a', '#ff2d2d', 2.2); bossVoice('death', 3); narr(S.stage >= 3 ? N.win : N.clear, 2);
+  S.score += 500 * S.stage; S.hp = Math.min(HP_MAX, S.hp + 3);
+  callout('K.O.!!', '#ff8f99', '#ff3b4b', 2.2); bossVoice('death', 3); narr(S.stage >= 3 ? N.win : N.clear, 2);
   for (let i = 0; i < 4; i++) burst((Math.random() - 0.5) * 1.5, 0.5 + Math.random() * boss.def.h, BOSS_Z + 0.5, 30, 5);
   sfx('boss', 1, () => beep(80, 0.6, 'sawtooth', 0.25, 30));
   [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'square', 0.1), i * 120));
@@ -1265,9 +1488,9 @@ function gameOver() {
   showMsg('GAME OVER!!', [
     `Stage ${S.stage} vs ${boss.def.name}`,
     `Score ${S.score}   (best ${best})`,
-    `${S.jumps} jumps · ${S.ducks} ducks · ${S.squats} squats · ${S.planks} planks · ${S.punches} punches · ${S.hearts} hearts`,
+    `${S.sides} side-steps · ${S.blocks} blocks · ${S.ducks} ducks · ${S.squats} squats · ${S.planks} planks · ${S.punches} punches · best punch ${Math.round(S.bestPower * 100)}%`,
     S.mode === 'xr' ? 'Press a trigger to go again' : 'Press R to go again'
-  ], '#ff9a9a');
+  ], '#ff8f99');
   S.needMsg = false;
 }
 function victory() {
@@ -1277,9 +1500,9 @@ function victory() {
   showMsg('YOU WIN!!', [
     'ALL THREE BOSSES DEFEATED!',
     `Score ${S.score}   (best ${best})`,
-    `${S.jumps} jumps · ${S.ducks} ducks · ${S.squats} squats · ${S.planks} planks · ${S.punches} punches · ${S.hearts} hearts`,
+    `${S.sides} side-steps · ${S.blocks} blocks · ${S.ducks} ducks · ${S.squats} squats · ${S.planks} planks · ${S.punches} punches · best punch ${Math.round(S.bestPower * 100)}%`,
     S.mode === 'xr' ? 'Trigger for NEW GAME+ (tougher bosses)' : 'Press R for NEW GAME+'
-  ], '#fff36b');
+  ], '#e6f4ff');
   S.needMsg = false;
   [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => setTimeout(() => beep(f, 0.2, 'square', 0.1), i * 140));
 }
@@ -1293,7 +1516,7 @@ function step(dt) {
   scrollRings(dt, S.phase === 'play' ? S.speed : 1.2);
   if (flashT > 0) flashT = Math.max(0, flashT - dt * 2.2);
   flash.material.opacity = flashT * 0.5;
-  updateCallout(dt); updateParticles(dt); updateBoss(dt); updateHearts(dt); updateOrbs(dt); updateSuper(dt); updateProjs(dt); updateCutin(dt);
+  updateCallout(dt); updateParticles(dt); updateBoss(dt); updateHearts(dt); updateOrbs(dt); updateSpecial(dt); updateFinisher(dt); updateProjs(dt); updateCutin(dt); updateShield(dt);
 
   switch (S.phase) {
     case 'scan': {
@@ -1316,7 +1539,7 @@ function step(dt) {
     case 'countdown': {
       S.countdown -= dt;
       const n = Math.ceil(S.countdown);
-      if (n !== S.cdShown && n > 0) { S.cdShown = n; showMsg(String(n), ['Get ready…'], '#fff36b'); beep(440, 0.15, 'square', 0.08); }
+      if (n !== S.cdShown && n > 0) { S.cdShown = n; showMsg(String(n), ['Get ready…'], '#e6f4ff'); beep(440, 0.15, 'square', 0.08); }
       if (S.countdown <= 0) { hideMsg(); hud.mesh.visible = true; drawHUD(); beep(880, 0.25, 'triangle'); Music.start(); narr(N.lets, 3); startStage(1); }
       break;
     }
@@ -1355,24 +1578,20 @@ function beginAttack() {           // his cut-in clip plays, then the laser wave
 function startWave() {
   S.turn = 'attack'; S.turnT = 0; S.endT = 0; S.spawnTimer = 1.0;
   S.waveLeft = 4 + S.stage + (bossPhase() - 1) + Math.min(S.loop, 2);
-  S.heartDone = false; S.heartAt = Math.floor(S.waveLeft / 2);
-  callout('HIS TURN!! DODGE!!', '#ff9ccf', '#ff2d95', 1.0);
-  if (S.hp < 35) narr(N.hang, 2, 0.7); else narr(N.here, 2, 0.5);
+  S.heartDone = false; S.heartAt = Math.floor(S.waveLeft / 2); S.orbTimer = 2.0;
+  callout('HIS TURN!! DODGE!!', '#a9dcff', '#3a8dff', 1.0);
+  if (S.hp <= 5) narr(N.hang, 2, 0.7); else narr(N.here, 2, 0.5);
 }
-function beginPlayer() {
-  S.turn = 'player'; S.turnT = 0; S.endT = 0; S.orbTimer = 0.5;
-  S.orbsLeft = 3 * (5 + Math.min(S.stage, 3) + Math.min(S.loop, 2)); S.orbTotal = S.orbsLeft;
-  S.superPending = S.superOrbs > 0 || Math.random() < 0.35;     // planks guarantee a super attack; otherwise it's a surprise
-  S.superBonus = Math.max(0, S.superOrbs - 1) * 5; S.superOrbs = 0;
-  callout("OUR TURN!! PUNCH!!", '#9ff', '#2aa7ff', 1.2);
-  narr(N.turn, 3);
+function beginPlayer() {      // your turn: the power orb, or the finisher once he's down to 20%
+  S.turn = 'player'; S.turnT = 0; S.endT = 0;
+  if (boss.hp <= Math.ceil(boss.hpMax * FIN_FLOOR)) spawnFinisher(); else spawnSpecial();
 }
 function playStep(dt) {
   S.t += dt; S.narrCool = Math.max(0, S.narrCool - dt);
   S.invuln = Math.max(0, S.invuln - dt);
   const ph = bossPhase();
   if (ph !== S.lastPh) {
-    if (S.lastPh && ph > S.lastPh) { callout(ph === 2 ? 'GETTING SERIOUS!!' : 'FINAL RAGE!!', '#ffb14a', '#ff2d2d', 1.2); narr(N.serious, 2); }
+    if (S.lastPh && ph > S.lastPh) { callout(ph === 2 ? 'GETTING SERIOUS!!' : 'FINAL RAGE!!', '#ffb547', '#ff3b4b', 1.2); narr(N.serious, 2); }
     S.lastPh = ph;
   }
   S.speed = Math.min(5.2, 2.8 + 0.35 * (S.stage - 1) + 0.3 * (ph - 1) + 0.4 * S.loop);
@@ -1386,26 +1605,28 @@ function playStep(dt) {
       if (!S.heartDone && S.waveLeft <= S.heartAt) {
         // mid-wave heart rush: it takes a slot in the stream, so no laser arrives while you chase hearts
         S.heartDone = true; startHeartRush();
-        S.spawnTimer = HEART_N * S.heartIv + 2.6 / S.speed + 0.6 + getDownT(S.nextType || 'L');
+        S.spawnTimer = MINI_N * S.heartIv + 2.6 / S.speed + 0.6 + getDownT(S.nextType || 'H');
       } else {
         spawnLaser(S.nextType || pickType()); S.waveLeft--;
+        if (S.chainNext) { S.chainNext = false; callout('SHIELD ▶ GET DOWN!!', '#d9c4ff', '#ff9f43', 0.9); }
         const L = lasers[lasers.length - 1];
-        S.nextType = pickType();
+        const lv = S.stage + 3 * S.loop;
+        // from stage 2, an omni attack is often chained straight into a duck or deep squat: hands up, then drop
+        const chain = isOmni(L.type) && lv >= 2 && S.waveLeft > 0 && Math.random() < 0.6;
+        S.nextType = chain ? pick(lv >= 3 ? ['H', 'S', 'S'] : ['H', 'H', 'S']) : pickType();
         const gap = Math.max(2.6, 4.4 - 0.3 * (S.stage - 1) - 0.3 * (ph - 1)) + Math.random() * 1.2 + (LT[L.type].hold ? 2.5 : 0);
-        S.spawnTimer = (L.len + gap) / S.speed + getUpT(L.type) + (S.waveLeft > 0 ? getDownT(S.nextType) : 0);
+        if (chain) { S.chainNext = true; S.spawnTimer = lv >= 3 ? 0.75 : 0.95; }      // seconds between the omni and the beam that follows
+        else S.spawnTimer = (L.len + gap) / S.speed + getUpT(L.type) + (S.waveLeft > 0 ? getDownT(S.nextType) : 0);
       }
     }
-    if (S.waveLeft <= 0 && lasers.length === 0 && hearts.length === 0 && heartQ.length === 0) { S.endT += dt; if (S.endT > 0.6) beginPlayer(); }
+    S.orbTimer -= dt;                          // small orbs to punch while you dodge
+    if (S.waveLeft > 0 && S.orbTimer <= 0) {
+      if (orbBlocked()) S.orbTimer = 0.4;
+      else { spawnOrb(); S.orbTimer = Math.max(1.1, 2.4 - 0.25 * (S.stage - 1) - 0.2 * (ph - 1)) + Math.random() * 0.8; }
+    }
+    if (S.waveLeft <= 0 && lasers.length === 0 && hearts.length === 0 && heartQ.length === 0 && orbs.length === 0 && projs.length === 0) { S.endT += dt; if (S.endT > 0.6) beginPlayer(); }
   } else {
-    if (!superAtk.on) {                       // normal orbs pause while the super attack is up
-      S.orbTimer -= dt;
-      if (S.superPending && S.orbsLeft <= S.orbTotal * 0.5) { S.superPending = false; spawnSuper(S.superBonus); }
-      else if (S.orbsLeft > 0 && S.orbTimer <= 0) {
-        spawnOrb(Math.random() < 0.12 + 0.04 * S.stage ? 'heavy' : 'n'); S.orbsLeft--;
-        S.orbTimer = 0.38 + Math.random() * 0.3;
-      }
-    }
-    if (S.orbsLeft <= 0 && !S.superPending && !superAtk.on && orbs.length === 0 && projs.length === 0) { S.endT += dt; if (S.endT > 0.6 && S.phase === 'play') beginAttack(); }
+    if (!special.on && !fin.on && projs.length === 0 && S.phase === 'play') { S.endT += dt; if (S.endT > 0.9) beginAttack(); }
   }
 
   for (let i = lasers.length - 1; i >= 0; i--) {
@@ -1469,7 +1690,7 @@ renderer.setAnimationLoop((time, frame) => {
     try { samplePlayer(frame, dt); step(dt); P.sel.left = P.sel.right = false; P.selCtrl = false; }
     catch (e) {   // never let one bad frame kill the session
       console.error(e);
-      if (!S.errShown) { S.errShown = true; try { showMsg('OOPS', ['Something glitched: ' + String(e.message).slice(0, 60), 'The game is carrying on.'], '#ffaa44'); } catch (e2) {} }
+      if (!S.errShown) { S.errShown = true; try { showMsg('OOPS', ['Something glitched: ' + String(e.message).slice(0, 60), 'The game is carrying on.'], '#ffb547'); } catch (e2) {} }
     }
   }
   renderer.render(scene, camera);
