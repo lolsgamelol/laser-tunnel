@@ -106,7 +106,8 @@ const HEART_REACH = 0.18;                  // your headset only needs to get thi
 const SIDE_EDGE = 0.12, SIDE_SAFE = 0.22;  // side walls reach 12 cm past your centre line; your head must be 22 cm past it
 const HEAVY_SPEED = 3.0;                   // the power orb only flies if punched at least this hard (m/s)
 const SPECIAL_TIME = 8;
-const FIN_FLOOR = 0.2, FIN_N = [50, 60, 80], FIN_T = [14, 16, 20];   // finisher: punches needed and time limit per stage
+const FIN_FLOOR = 0.2, FIN_N = [25, 30, 40], FIN_T = 7, FIN_RETRY = 0.5;   // finisher: punches needed per stage, seconds, +50% time per failed attempt
+const RAGE_WAVE = 1.5, RAGE_GAP = 0.8, RAGE_SPEED = 1.1;                   // after a failed finisher he comes back enraged: +50% attacks, closer together, a bit faster
 const PUTDOWN_T = 5, PICKUP_T = 8;
 
 const BOSS_DEFS = [
@@ -133,7 +134,7 @@ const S = {
   stage: 1, loop: 0, lastPh: 0,
   t: 0, speed: 3, hp: HP_MAX, score: 0, combo: 0, invuln: 0,
   jumps: 0, ducks: 0, squats: 0, planks: 0, plankTime: 0, hits: 0, crates: 0, orbHits: 0, punches: 0, endT: 0,
-  superOrbs: 0, superLeft: 0, nextType: null, sides: 0, bestPower: 0, finFails: 0, meterT: 0, blocks: 0, chainNext: false, hearts: 0, perfects: 0, heavies: 0, supers: 0,
+  superOrbs: 0, superLeft: 0, nextType: null, sides: 0, bestPower: 0, finFails: 0, meterT: 0, blocks: 0, chainNext: false, enraged: false, finFailsBoss: 0, goT: 0, hearts: 0, perfects: 0, heavies: 0, supers: 0,
   heartDone: false, heartAt: 0, heartIv: 0.3, heartEmitT: 0, rushActive: false, rushGot: 0, rushPassed: 0,
   orbTotal: 0, superPending: false, superBonus: 0, hardCD: 0,
   turn: 'attack', waveLeft: 0, orbsLeft: 0, orbTimer: 0, turnT: 0, narrCool: 0,
@@ -147,7 +148,7 @@ const P = {
   sel: { left: false, right: false }, selHeld: { left: false, right: false }, selCtrl: false, barStick: 0, leanLT: 0, leanRT: 0,
   hand: null, handOK: false,
   ctrl: {}, trigPrev: {},
-  lowY: 2, airT: 0, crouchT: 0, clearG: false, crouchG: false, upT: { left: 0, right: 0 }, shield: false, shieldT: 0, shieldG: false
+  lowY: 2, airT: 0, crouchT: 0, clearG: false, crouchG: false, upT: { left: 0, right: 0 }, handUp: { left: false, right: false }, shield: false, shieldT: 0, shieldG: false
 };
 const highY = () => S.standH * 0.75 + 0.14;   // the plain duck beam
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3(), tmpD = new THREE.Vector3();
@@ -447,7 +448,7 @@ function say(text) { boss.taunt = String(text).toUpperCase(); boss.tauntT = 3.2;
 function drawBossBar() {
   const { ctx, pw, ph } = bossBar;
   ctx.clearRect(0, 0, pw, ph);
-  fancyText(ctx, boss.def.name, pw / 2, 82, 70, '#e6f4ff', '#ff9f43');
+  fancyText(ctx, boss.def.name + (S.enraged ? '  ENRAGED' : ''), pw / 2, 82, 70, S.enraged ? '#ff8f99' : '#e6f4ff', S.enraged ? '#ff3b4b' : '#ff9f43');
   hudFrame(ctx, 116, 106, pw - 232, 50, '#ff8f99', 'rgba(4,12,24,.7)');
   const r = Math.max(0, boss.hp / boss.hpMax);
   const g = ctx.createLinearGradient(120, 0, pw - 120, 0); g.addColorStop(0, '#ff3b4b'); g.addColorStop(1, '#ffb547');
@@ -481,7 +482,7 @@ function updateBoss(dt) {
   if (want && prevRv < 0.05 && boss.rv >= 0.05) burst(0, boss.def.h * 0.55, BOSS_Z + 0.8, 40, 5);
   const rv = boss.rv;
   if (boss.flashT > 0) { boss.flashT -= dt; bossMat.color.setRGB(1, 0.12 + 0.3 * rv, 0.1 + 0.3 * rv); haloMat.color.setHex(0xff2020); }
-  else { bossMat.color.copy(tmpCol.copy(silCol).lerp(litCol, rv)); haloMat.color.setHex(boss.def.halo); }
+  else { bossMat.color.copy(tmpCol.copy(silCol).lerp(litCol, rv)); haloMat.color.setHex(S.enraged ? 0xff3b4b : boss.def.halo); }
   haloMat.opacity = (boss.dead ? boss.alpha : 1) * (0.45 + 0.15 * Math.sin(t * 4)) * (1 - 0.6 * rv);
   if (boss.dead) { boss.alpha = Math.max(0, boss.alpha - dt * 0.5); bossMat.opacity = boss.alpha; }
   else if (S.phase === 'intro') { bossMat.opacity = Math.min(1, (S.introLen - S.introT) / 1.2); }
@@ -502,6 +503,66 @@ function updateShield(dt) {
   shieldMesh.position.set(P.headL.x, P.headL.y + 0.12, P.headL.z - 0.5);   // where your raised hands are
   shieldMesh.scale.setScalar(1 + shieldFlash * 0.12);
 }
+/* ------------------------------------------------------------------ "keep hands up" signs: two hand targets at the height to hold
+   your hands while an omni wall is coming; each turns green when that hand is high enough */
+function makeHandTex(mirror) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, 256, 320);
+  x.save(); if (mirror) { x.translate(256, 0); x.scale(-1, 1); }
+  x.fillStyle = '#ffffff';
+  x.beginPath(); x.moveTo(128, 6); x.lineTo(170, 52); x.lineTo(145, 52); x.lineTo(145, 74); x.lineTo(111, 74); x.lineTo(111, 52); x.lineTo(86, 52); x.closePath(); x.fill();   // up arrow
+  for (const [fx, top, w, len] of [[66, 122, 28, 94], [99, 96, 28, 120], [132, 100, 28, 116], [165, 124, 26, 92]]) {           // fingers
+    x.beginPath(); x.moveTo(fx, top + w / 2); x.arc(fx + w / 2, top + w / 2, w / 2, Math.PI, 0); x.lineTo(fx + w, top + len); x.lineTo(fx, top + len); x.closePath(); x.fill();
+  }
+  x.beginPath(); x.moveTo(62, 200); x.lineTo(194, 200); x.lineTo(188, 262); x.quadraticCurveTo(128, 304, 70, 262); x.closePath(); x.fill();                        // palm
+  x.beginPath(); x.moveTo(188, 230); x.quadraticCurveTo(228, 198, 238, 170); x.lineTo(214, 160); x.quadraticCurveTo(202, 190, 182, 206); x.closePath(); x.fill(); // thumb
+  x.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const SAFE_GREEN = new THREE.Color(0x3dff8a), HAND_IDLE = new THREE.Color(0xd9c4ff);
+const handSignGeo = new THREE.PlaneGeometry(0.2, 0.25);
+const handSigns = ['left', 'right'].map(h => {
+  const m = new THREE.MeshBasicMaterial({ map: makeHandTex(h === 'left'), transparent: true, opacity: 0, depthWrite: false, depthTest: false, color: 0xd9c4ff });
+  const mesh = new THREE.Mesh(handSignGeo, m); mesh.renderOrder = 46; mesh.visible = false; world.add(mesh);
+  return { h, mesh, m, k: 0 };
+});
+const handLabel = labelSprite('KEEP HANDS UP', '#ffffff');
+handLabel.scale.set(0.62, 0.155, 1); handLabel.material.depthTest = false; handLabel.renderOrder = 46; handLabel.visible = false; world.add(handLabel);
+let handSignK = 0;
+function updateHandSigns(dt) {
+  const coming = S.phase === 'play' && lasers.some(L => isOmni(L.type) && !L.done && L.z > -10);
+  handSignK += ((coming ? 1 : 0) - handSignK) * Math.min(1, dt * 8);
+  const vis = handSignK > 0.02;
+  handLabel.visible = vis; handLabel.material.opacity = handSignK;
+  handLabel.material.color.copy(HAND_IDLE).lerp(SAFE_GREEN, P.shieldG ? 1 : 0);
+  handLabel.position.set(P.headL.x, P.headL.y + 0.3, P.headL.z - 0.5);
+  for (const sg of handSigns) {
+    sg.k += ((P.handUp[sg.h] ? 1 : 0) - sg.k) * Math.min(1, dt * 12);
+    sg.m.color.copy(HAND_IDLE).lerp(SAFE_GREEN, sg.k);
+    sg.m.opacity = handSignK * (0.75 + 0.25 * sg.k);
+    sg.mesh.visible = vis;
+    sg.mesh.position.set(P.headL.x + (sg.h === 'left' ? -0.26 : 0.26), P.headL.y + 0.1, P.headL.z - 0.5);   // forehead height: hold your hands here
+    sg.mesh.scale.setScalar(1 + 0.12 * sg.k);
+  }
+}
+// every beam turns green while your body is already where it needs to be to avoid it
+function laserSafe(L) {
+  const d = LT[L.type];
+  if (d.side) { const rel = P.headL.x - L.cx; return d.side < 0 ? rel >= SIDE_SAFE : rel <= -SIDE_SAFE; }
+  if (d.omni) return P.shieldG;
+  return P.headL.y < L.thr;
+}
+function prepTint(L) {
+  L.tintReady = true; L.safeK = 0;
+  for (const m of L.mats) { const c = m.color; m.userData.col = c.clone(); m.userData.tint = !!m.isSpriteMaterial || !(c.r > 0.99 && c.g > 0.99 && c.b > 0.99); }
+}
+function tintLaser(L, dt) {
+  if (!L.tintReady) prepTint(L);
+  L.safeK += ((laserSafe(L) ? 1 : 0) - L.safeK) * Math.min(1, dt * 12);
+  for (const m of L.mats) if (m.userData.tint) m.color.copy(m.userData.col).lerp(SAFE_GREEN, L.safeK * 0.9);
+}
+
 /* ------------------------------------------------------------------ anime cut-ins: the boss's clip plays before each attack */
 const CUT_SHORT = 2.6;                       // seconds of the clip shown before each wave (the full clip plays at the stage intro)
 const cut = { vids: [], tex: [], on: false, t: 0, dur: 0, ready: false };
@@ -973,47 +1034,121 @@ function orbBlocked() {
 }
 
 /* ------------------------------------------------------------------ the big moment before your power strike / finisher:
-   the music cuts, a sting plays, the room dims, 3-2-1, then the orb arrives */
-const PREP_T = 3;
-const prepPanel = makePanel(1.3, 0.65, 1024, 512);
-prepPanel.mesh.visible = false; prepPanel.mesh.renderOrder = 40; world.add(prepPanel.mesh);
-function drawPrep(n) {
-  const { ctx, pw, ph } = prepPanel, isFin = S.prepKind === 'fin';
+   the music cuts (and stays off until his next attack), a sting plays, the room dims, the orb arrives LOCKED
+   with a 3-2-1 on it, then PUNCH! */
+const PREP_WAIT = 1.2, PREP_COUNT = 3;
+// your-turn panel: what to do, plus the enemy's health, big and clear
+const duel = makePanel(2.0, 0.75, 1024, 384);
+duel.mesh.visible = false; duel.mesh.renderOrder = 40; world.add(duel.mesh);
+function drawDuel() {
+  const { ctx, pw, ph } = duel, isFin = S.duelKind === 'fin', acc = isFin ? '#ffb547' : '#5fd4ff';
   ctx.clearRect(0, 0, pw, ph);
-  hudFrame(ctx, 10, 10, pw - 20, ph - 20, isFin ? '#ffb547' : '#5fd4ff', 'rgba(4,12,24,.86)');
-  fancyText(ctx, isFin ? 'FINISHER' : 'POWER STRIKE', pw / 2, 120, 84, isFin ? '#ffd58a' : '#e6f4ff', isFin ? '#ffb547' : '#5fd4ff', 'center', pw - 80);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#c9dcec'; ctx.font = `600 40px ${BODY}`;
-  ctx.fillText(S.prepLine, pw / 2, 190);
-  fancyText(ctx, String(n), pw / 2, 445, 220, '#ffffff', isFin ? '#ffb547' : '#5fd4ff');
-  prepPanel.tex.needsUpdate = true;
+  hudFrame(ctx, 8, 8, pw - 16, ph - 16, acc, 'rgba(4,12,24,.88)');
+  fancyText(ctx, isFin ? 'FINISHER' : 'POWER STRIKE', pw / 2, 70, 54, isFin ? '#ffd58a' : '#e6f4ff', acc, 'center', pw - 80);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#c9dcec'; fitLine(ctx, S.prepLine || '', pw / 2, 114, 30, pw - 80);
+  const hpR = Math.max(0, boss.hp / boss.hpMax), ghR = Math.max(hpR, S.hpGhost / boss.hpMax);
+  fancyText(ctx, boss.def.name + (S.enraged ? '  ENRAGED' : ''), 48, 174, 36, S.enraged ? '#ff8f99' : '#e6f4ff', S.enraged ? '#ff3b4b' : '#ff9f43', 'left', pw * 0.62);
+  fancyText(ctx, Math.ceil(hpR * 100) + '%', pw - 48, 178, 54, '#ffffff', '#ff4d5e', 'right');
+  const bx = 48, by = 196, bw = pw - 96, bh = 72;
+  ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(bx, by, bw * ghR, bh);            // the damage you just did, draining away
+  const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#ff3b4b'); g.addColorStop(1, '#ffb547');
+  ctx.fillStyle = g; ctx.fillRect(bx, by, bw * hpR, bh);
+  if (S.duelFlash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (S.duelFlash * 0.6).toFixed(2) + ')'; ctx.fillRect(bx, by, bw * hpR, bh); }
+  ctx.fillStyle = 'rgba(2,8,18,.55)'; for (let i = 1; i < 10; i++) ctx.fillRect(bx + bw * i / 10 - 1, by, 2, bh);
+  ctx.strokeStyle = acc; ctx.lineWidth = 3; ctx.strokeRect(bx, by, bw, bh);
+  const fx = bx + bw * FIN_FLOOR;
+  ctx.fillStyle = '#ffd58a'; ctx.fillRect(fx - 3, by - 10, 6, bh + 20);
+  ctx.font = `700 24px ${BODY}`; ctx.textAlign = 'center'; ctx.fillText('FINISH', fx, by + bh + 34);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#9fb8cc'; ctx.fillText('HP ' + Math.ceil(boss.hp) + ' / ' + boss.hpMax, bx + bw * 0.3, by + bh + 34);
+  duel.tex.needsUpdate = true;
 }
+function showDuel(kind) {
+  S.duelKind = kind; S.hpGhost = boss.hp; S.lastBossHp = boss.hp; S.ghostHold = 0; S.duelFlash = 0; S.duelDrawT = 0;
+  duel.mesh.position.set(S.cx, S.standH + 0.62, P.headL.z - 2.4);      // above eye level; the boss stays in view below it
+  duel.mesh.visible = true; hud.mesh.visible = false; bossBar.mesh.visible = false; drawDuel();   // the big panel replaces his small bar
+}
+function hideDuel() { if (duel.mesh.visible && boss.def) bossBar.mesh.visible = boss.mesh.visible; duel.mesh.visible = false; S.duelKind = null; }
+function updateDuel(dt) {
+  if (!duel.mesh.visible) return;
+  if (boss.hp !== S.lastBossHp) { if (boss.hp < S.lastBossHp) { S.ghostHold = 0.45; S.duelFlash = 1; } else S.hpGhost = boss.hp; S.lastBossHp = boss.hp; }
+  if (S.ghostHold > 0) S.ghostHold -= dt;
+  else if (S.hpGhost > boss.hp) S.hpGhost = Math.max(boss.hp, S.hpGhost - dt * boss.hpMax * 0.5);
+  S.duelFlash = Math.max(0, S.duelFlash - dt * 4);
+  S.duelDrawT -= dt; if (S.duelDrawT <= 0) { drawDuel(); S.duelDrawT = 0.05; }
+}
+// drawn over the orb: the 3-2-1, "PUNCH!", and for the finisher a ring that fills with punches around the seconds left
+const orbHud = makePanel(1.0, 1.0, 512, 512);
+orbHud.mesh.material.depthTest = false; orbHud.mesh.renderOrder = 45; orbHud.mesh.visible = false; world.add(orbHud.mesh);
+function drawOrbHud(mode, val, frac) {
+  const { ctx, pw, ph } = orbHud, cx = pw / 2, cy = ph / 2, R = 205;
+  ctx.clearRect(0, 0, pw, ph);
+  if (mode !== 'go') {
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 28; ctx.strokeStyle = 'rgba(2,8,18,.55)'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 18; ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    if (frac > 0.002) {
+      ctx.save(); ctx.shadowColor = mode === 'count' ? '#ffb547' : '#5fd4ff'; ctx.shadowBlur = 24; ctx.lineWidth = 18;
+      if (mode === 'count') ctx.strokeStyle = '#ffb547';
+      else { const g = ctx.createLinearGradient(0, cy + R, 0, cy - R); g.addColorStop(0, '#5fd4ff'); g.addColorStop(1, '#ffd58a'); ctx.strokeStyle = g; }
+      ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, frac)); ctx.stroke(); ctx.restore();
+    }
+  }
+  if (mode !== 'go') {
+    const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 172);
+    rg.addColorStop(0, 'rgba(3,10,22,.88)'); rg.addColorStop(0.7, 'rgba(3,10,22,.82)'); rg.addColorStop(1, 'rgba(3,10,22,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, 172, 0, Math.PI * 2); ctx.fill();
+  }
+  if (mode === 'count') {
+    fancyText(ctx, String(val), cx, cy + 70, 200, '#ffffff', '#ffb547');
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffd58a'; ctx.font = `700 34px ${BODY}`; ctx.fillText('GET READY', cx, cy + 130);
+  } else if (mode === 'go') fancyText(ctx, 'PUNCH!', cx, cy + 34, 110, '#ffffff', '#5dffb0');
+  else if (mode === 'fin') {
+    const urgent = val <= 2.5;
+    fancyText(ctx, String(Math.max(0, Math.ceil(val))), cx, cy + 62, 180, urgent ? '#ff8f99' : '#ffffff', urgent ? '#ff3b4b' : '#5fd4ff');
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = `700 42px ${BODY}`; ctx.fillText(fin.n + ' / ' + fin.need, cx, cy + 128);
+  }
+  orbHud.tex.needsUpdate = true;
+}
+function orbHudAt(g) { orbHud.mesh.visible = true; orbHud.mesh.position.set(g.position.x, g.position.y, g.position.z - 0.02); }
+function orbHudSize(kind, pop) { orbHud.mesh.scale.setScalar((kind === 'fin' ? 1.05 : 0.85) * (1 + 0.15 * (pop || 0))); }   // ring sits just outside each orb
 // a dark bubble around your head that dims the real room (drawn first, so the game itself stays bright)
 const dimMat = new THREE.MeshBasicMaterial({ color: 0x01040a, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false });
 const dimSphere = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), dimMat);
 dimSphere.renderOrder = -10; dimSphere.visible = false; scene.add(dimSphere);
 let dimK = 0;
 function updateDim(dt) {
-  const want = S.prepKind && S.phase === 'play' ? 1 : 0;
-  dimK += (want - dimK) * Math.min(1, dt * (want ? 4 : 6));
+  const want = S.phase === 'play' ? (S.prepKind ? 1 : (S.turn === 'player' ? 0.45 : 0)) : 0;   // darkest during the countdown
+  dimK += (want - dimK) * Math.min(1, dt * (want > dimK ? 4 : 6));
   dimMat.opacity = 0.62 * dimK; dimSphere.visible = dimMat.opacity > 0.01;
   dimSphere.position.copy(P.head);
 }
-function endPrep() { S.prepKind = null; prepPanel.mesh.visible = false; }
+function endPrep() { S.prepKind = null; S.goT = 0; hideDuel(); orbHud.mesh.visible = false; }
 function updatePrep(dt) {
   S.prepT += dt;
-  const tick = Math.floor(S.prepT);
-  if (tick !== S.prepTick && tick < PREP_T) {
-    S.prepTick = tick; drawPrep(PREP_T - tick); S.prepPop = 1;
-    if (tick > 0) beep(S.prepKind === 'fin' ? 440 + tick * 110 : 660 + tick * 110, 0.12, 'square', 0.09);
+  if (!S.prepVoiced && S.prepT > 0.5) { S.prepVoiced = true; narr(S.prepKind === 'fin' ? N.super : N.turn, 3); }
+  if (!S.prepOrb && S.prepT >= PREP_WAIT) {                 // the orb arrives, locked
+    S.prepOrb = true; impactSfx(); haptic(null, 1, 200);
+    if (S.prepKind === 'fin') spawnFinisher(S.prepFin); else spawnSpecial();
+    S.prepDrawT = 0;
   }
-  S.prepPop = Math.max(0, (S.prepPop || 0) - dt * 4);
-  prepPanel.mesh.scale.setScalar(1 + 0.12 * S.prepPop);
-  if (!S.prepVoiced && S.prepT > 0.6) { S.prepVoiced = true; narr(S.prepKind === 'fin' ? N.super : N.turn, 3); }
-  if (S.prepT >= PREP_T) {
-    const kind = S.prepKind; endPrep();
-    impactSfx(); haptic(null, 1, 200);
-    if (kind === 'fin') { spawnFinisher(S.prepFin); Music.unhush(true); }     // the finisher brings the music back at full blast
-    else spawnSpecial();                                              // the power strike stays silent until you land it
+  if (S.prepOrb) {
+    const c = Math.floor(S.prepT - PREP_WAIT);
+    if (c !== S.prepTick && c < PREP_COUNT) {
+      S.prepTick = c; S.prepPop = 1; S.prepDrawT = 0;
+      beep(S.prepKind === 'fin' ? 440 + c * 110 : 660 + c * 110, 0.12, 'square', 0.09); haptic(null, 0.4, 60);
+    }
+    const g = S.prepKind === 'fin' ? fin.g : special.g;
+    if (g) orbHudAt(g);
+    S.prepPop = Math.max(0, S.prepPop - dt * 3); orbHudSize(S.prepKind, S.prepPop);
+    S.prepDrawT -= dt;
+    if (S.prepDrawT <= 0) { drawOrbHud('count', PREP_COUNT - Math.max(0, S.prepTick), (S.prepT - PREP_WAIT) / PREP_COUNT); S.prepDrawT = 0.05; }
+  }
+  if (S.prepT >= PREP_WAIT + PREP_COUNT) {                  // GO: now you can punch (the music stays off until his next attack)
+    const kind = S.prepKind; S.prepKind = null;
+    beep(1320, 0.18, 'square', 0.1); haptic(null, 1, 150); orbHudSize(kind, 0);
+    if (kind === 'fin') { fin.locked = false; fin.t = 0; fin.drawT = 0; fin.lab.visible = true; callout('GO!! ' + fin.need + ' PUNCHES!!', '#ffd58a', '#5fd4ff', 1.2); narr(N.lets, 2); }
+    else { special.locked = false; special.t = 0; S.goT = 0.7; drawOrbHud('go'); callout('NOW!! PUNCH IT!!', '#bfeaff', '#2aa7ff', 1.0); narr2(N2.punch, 3); }
   }
 }
 
@@ -1051,8 +1186,8 @@ function spawnSpecial() {
   const x = S.cx, y = S.standH * 0.66, z = P.headL.z - 0.55;
   g.position.set(x, y, z); world.add(g);
   Object.assign(special, { on: true, g, ring, x, y, z, t: 0, touch: { left: false, right: false }, wob: 0, shown: 0, target: 0, holdT: 0, drawT: 0, weakCD: 0 });
+  special.locked = true;                                   // the 3-2-1 runs on it first
   meter.mesh.position.set(x + 0.55, y + 0.05, z); meter.mesh.visible = true; S.meterT = 0; drawMeter();
-  callout('NOW!! PUNCH IT!!', '#bfeaff', '#2aa7ff', 1.0); narr2(N2.punch, 3);
   burst(x, y, z, 30, 3);
 }
 function specialPunch(sp, h) {
@@ -1064,7 +1199,7 @@ function specialPunch(sp, h) {
     const dmg = Math.round(10 + 15 * Math.min(1, (sp - HEAVY_SPEED) / (7 - HEAVY_SPEED)));
     const g = special.g; g.children.forEach(ch => { if (ch.isSprite) ch.visible = false; });
     const pr = launchProj(g, g.position.clone(), dmg, true, 20); pr.orb = true; pr.special = true;
-    special.on = false; S.meterT = 1.6; S.punches++; Music.unhush(true);
+    special.on = false; S.meterT = 1.6; S.punches++; S.goT = 0; orbHud.mesh.visible = false;
     callout(Math.round(pw * 100) + '% POWER!! ' + dmg + ' DMG!!', '#e6f4ff', '#ff4d5e', 1.2);
     sfx('boss', 0.6, () => beep(140, 0.2, 'sawtooth', 0.15, 60));
   } else {
@@ -1081,10 +1216,13 @@ function updateSpecial(dt) {
     if (S.meterT > 0) { S.meterT -= dt; if (S.meterT <= 0) meter.mesh.visible = false; }
     return;
   }
-  special.t += dt; special.weakCD = Math.max(0, special.weakCD - dt); special.wob = Math.max(0, special.wob - dt * 4);
+  if (!special.locked) special.t += dt;
+  special.weakCD = Math.max(0, special.weakCD - dt); special.wob = Math.max(0, special.wob - dt * 4);
   const g = special.g, now = performance.now() / 1000;
   g.position.set(special.x + Math.sin(now * 55) * 0.05 * special.wob, special.y + Math.sin(now * 2) * 0.03, special.z);
   special.ring.rotation.x += dt * 2; special.ring.rotation.y += dt * 3;
+  if (S.goT > 0) { S.goT -= dt; orbHudAt(g); if (S.goT <= 0) orbHud.mesh.visible = false; }
+  if (special.locked) return;
   if (S.phase === 'play') for (const h of ['left', 'right']) {
     const H = P.hl[h], d = H.ok ? H.pos.distanceTo(g.position) : 9, sp = H.v.length();
     const inside = d < 0.34;
@@ -1095,7 +1233,8 @@ function updateSpecial(dt) {
     burst(g.position.x, g.position.y, g.position.z, 20, 3);
     world.remove(g); g.userData.mats.forEach(m => m.dispose());
     special.on = false; S.meterT = 0.6;
-    callout('TIME UP!!', '#ff8f99', '#ff3b4b', 0.9); beep(300, 0.5, 'sawtooth', 0.12, 80); Music.unhush(); tutEvent('fail', 'power');
+    orbHud.mesh.visible = false; S.goT = 0;
+    callout('TIME UP!!', '#ff8f99', '#ff3b4b', 0.9); beep(300, 0.5, 'sawtooth', 0.12, 80); tutEvent('fail', 'power');
   }
 }
 
@@ -1120,23 +1259,24 @@ function spawnFinisher(opts) {
   const core = new THREE.Mesh(finGeo, new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true }));
   const halo = new THREE.Mesh(finHaloGeo, new THREE.MeshBasicMaterial({ color: 0x7fcfff, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
   const ring = new THREE.Mesh(finRingGeo, new THREE.MeshBasicMaterial({ color: 0xffb547, transparent: true }));
-  const lab = labelSprite('★ PUNCH! PUNCH! PUNCH! ★', '#ffd58a'); lab.scale.set(1.5, 0.36, 1); lab.position.set(0, -0.5, 0);
+  const lab = labelSprite('★ PUNCH! PUNCH! PUNCH! ★', '#ffd58a'); lab.scale.set(1.5, 0.36, 1); lab.position.set(0, -0.64, 0); lab.visible = false;   // shown at GO
   g.add(core, halo, ring, lab); g.userData.mats = [core.material, halo.material, ring.material, lab.material];
   const x = S.cx, y = S.standH * 0.66, z = P.headL.z - 0.6;
   g.position.set(x, y, z); world.add(g);
-  Object.assign(fin, { on: true, g, ring, x, y, z, t: 0, n: 0, need: opts ? opts.need : FIN_N[k] + 10 * S.loop, lim: opts ? opts.lim : FIN_T[k], touch: { left: false, right: false }, wob: 0, drawT: 0 });
-  finBar.mesh.position.set(x, y + 0.55, z); finBar.mesh.visible = true; drawFinBar();
-  callout('GO!! ' + fin.need + ' PUNCHES!!', '#ffd58a', '#5fd4ff', 1.4);
+  ring.visible = false;                                     // the punch gauge ring replaces the spinning ring
+  Object.assign(fin, { on: true, locked: true, lab, g, ring, x, y, z, t: 0, n: 0, need: opts ? opts.need : FIN_N[k] + 5 * S.loop, lim: opts ? opts.lim : FIN_T, touch: { left: false, right: false }, wob: 0, drawT: 0 });
   burst(x, y, z, 40, 4);
 }
 function endFinisher() { fin.on = false; finBar.mesh.visible = false; }
 function updateFinisher(dt) {
   if (!fin.on) return;
-  fin.t += dt; fin.wob = Math.max(0, fin.wob - dt * 6);
+  if (!fin.locked) fin.t += dt;
+  fin.wob = Math.max(0, fin.wob - dt * 6);
   const g = fin.g, now = performance.now() / 1000;
   g.scale.setScalar(1 + 0.04 * Math.sin(now * 8) + 0.15 * fin.wob);
-  fin.ring.rotation.x += dt * 3; fin.ring.rotation.y += dt * 2;
   g.position.set(fin.x + Math.sin(now * 50) * 0.03 * fin.wob, fin.y + Math.sin(now * 2) * 0.03, fin.z);
+  orbHudAt(g);
+  if (fin.locked) return;
   if (S.phase === 'play') for (const h of ['left', 'right']) {
     const H = P.hl[h], d = H.ok ? H.pos.distanceTo(g.position) : 9, sp = H.v.length();
     const inside = d < 0.36;
@@ -1151,7 +1291,7 @@ function updateFinisher(dt) {
   if (fin.n >= fin.need) {
     g.children.forEach(ch => { if (ch.isSprite) ch.visible = false; }); g.scale.setScalar(1.6);
     const pr = launchProj(g, g.position.clone(), boss.hp + 1, true, 16); pr.orb = true; pr.special = true; pr.fin = true;
-    endFinisher(); S.score += 1000; tutEvent('fin');
+    endFinisher(); orbHud.mesh.visible = false; S.score += 1000; tutEvent('fin');
     callout('FINISHER!!!', '#ffd58a', '#5fd4ff', 1.8); haptic();
     [392, 523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'square', 0.1), i * 60));
     return;
@@ -1159,12 +1299,19 @@ function updateFinisher(dt) {
   if (fin.t >= fin.lim) {
     burst(g.position.x, g.position.y, g.position.z, 24, 3);
     world.remove(g); g.userData.mats.forEach(m => m.dispose());
-    endFinisher(); S.finFails++;
+    endFinisher(); orbHud.mesh.visible = false; S.finFails++;
     if (S.game === 'tutorial' && S.turn === 'tutorial') { callout('TIME UP!! TRY AGAIN!!', '#ffd58a', '#ff9f43', 1.4); tutEvent('fail', 'fin'); }
-    else { callout('FAILED!! ONE MORE ROUND!!', '#ff8f99', '#ff3b4b', 1.6); narr(N.hang, 2); bossVoice('phit', 2); }
+    else {
+      // he recovers to half health and comes back enraged; your next finisher gets 50% more time
+      S.finFailsBoss++; S.enraged = true;
+      boss.hp = Math.max(boss.hp, Math.round(boss.hpMax * 0.5)); boss.dirty = true;
+      callout('HE RECOVERED!! HALF HEALTH!!', '#ff8f99', '#ff3b4b', 1.8); narr(N.serious, 2); bossVoice('phit', 2);
+      for (let i = 0; i < 3; i++) burst((Math.random() - 0.5) * 1.2, 0.5 + Math.random() * boss.def.h, BOSS_Z + 0.8, 30, 4);
+      beep(220, 0.6, 'sawtooth', 0.12, 660);
+    }
     return;
   }
-  fin.drawT -= dt; if (fin.drawT <= 0) { drawFinBar(); fin.drawT = 0.08; }
+  fin.drawT -= dt; if (fin.drawT <= 0) { drawOrbHud('fin', fin.lim - fin.t, fin.n / fin.need); fin.drawT = 0.05; }
 }
 function clearHazards() {
   for (const o of orbs) removeOrb(o); orbs.length = 0;
@@ -1173,6 +1320,7 @@ function clearHazards() {
   if (special.on) { world.remove(special.g); special.g.userData.mats.forEach(m => m.dispose()); special.on = false; }
   meter.mesh.visible = false; S.meterT = 0;
   if (fin.on) { world.remove(fin.g); fin.g.userData.mats.forEach(m => m.dispose()); endFinisher(); }
+  orbHud.mesh.visible = false;
   for (const p of projs) { world.remove(p.g); if (p.g.userData.mats) p.g.userData.mats.forEach(m => m.dispose()); } projs.length = 0;
 }
 
@@ -1564,7 +1712,8 @@ function samplePlayer(frame, dt) {
       up = c.pos.y > P.head.y - 0.08 && dxz < 0.8;
     }
     P.upT[h] = up ? 0.5 : (c && c.pos ? 0 : Math.max(0, P.upT[h] - dt));
-    if (up || P.upT[h] > 0) upN++;
+    P.handUp[h] = up || P.upT[h] > 0;
+    if (P.handUp[h]) upN++;
   }
   P.shield = upN === 2;
   P.shieldT = P.shield ? 0.15 : Math.max(0, P.shieldT - dt); P.shieldG = P.shieldT > 0;
@@ -1583,7 +1732,7 @@ function samplePlayer(frame, dt) {
 function setPhase(p) { S.phase = p; S.needMsg = true; }
 function resetRun() {
   Object.assign(S, { t: 0, stage: 1, lastPh: 0, speed: 3, hp: HP_MAX, score: 0, combo: 0, invuln: 0, jumps: 0, ducks: 0,
-    squats: 0, planks: 0, plankTime: 0, hits: 0, crates: 0, orbHits: 0, punches: 0, endT: 0, cx: 0, superOrbs: 0, superLeft: 0, nextType: null, sides: 0, bestPower: 0, finFails: 0, meterT: 0, blocks: 0, chainNext: false, hearts: 0, perfects: 0, heavies: 0, supers: 0, heartDone: false, rushActive: false, superPending: false, turn: 'attack', waveLeft: 0, orbsLeft: 0, turnT: 0, narrCool: 0, spawnTimer: 2, crateTimer: 4, lastLen: 0.3,
+    squats: 0, planks: 0, plankTime: 0, hits: 0, crates: 0, orbHits: 0, punches: 0, endT: 0, cx: 0, superOrbs: 0, superLeft: 0, nextType: null, sides: 0, bestPower: 0, finFails: 0, meterT: 0, blocks: 0, chainNext: false, enraged: false, finFailsBoss: 0, goT: 0, hearts: 0, perfects: 0, heavies: 0, supers: 0, heartDone: false, rushActive: false, superPending: false, turn: 'attack', waveLeft: 0, orbsLeft: 0, turnT: 0, narrCool: 0, spawnTimer: 2, crateTimer: 4, lastLen: 0.3,
     lastType: null, lastWasHold: false, evt: '', evtT: 0 });
   clearHazards(); endPrep(); Music.unhush(); Music.setLevel(1);
 }
@@ -1596,7 +1745,8 @@ function startCountdown() {
 }
 function restart(next) { if (next) S.loop++; else S.loop = 0; startCountdown(); }
 function startStage(n) {
-  S.stage = n; S.lastPh = 0; clearHazards(); setupBoss(n - 1); endPrep(); Music.unhush();
+  S.stage = n; S.lastPh = 0; clearHazards(); setupBoss(n - 1); endPrep(); Music.unhush(); hud.mesh.visible = true;
+  S.enraged = false; S.finFailsBoss = 0;
   S.phase = 'intro'; S.spawnTimer = 1.6; S.combo = 0;
   startCutin(true); S.introLen = S.introT = Math.max(3.2, cut.dur + 0.2);
   callout('STAGE ' + n + '!!', '#e6f4ff', '#ff4d5e', 1.4); bossVoice('intro', 2);
@@ -1690,7 +1840,7 @@ function step(dt) {
   scrollRings(dt, S.phase === 'play' ? S.speed : 1.2);
   if (flashT > 0) flashT = Math.max(0, flashT - dt * 2.2);
   flash.material.opacity = flashT * 0.5;
-  updateCallout(dt); updateParticles(dt); updateBoss(dt); updateHearts(dt); updateOrbs(dt); updateSpecial(dt); updateFinisher(dt); updateProjs(dt); updateCutin(dt); updateShield(dt); updateDim(dt);
+  updateCallout(dt); updateParticles(dt); updateBoss(dt); updateHearts(dt); updateOrbs(dt); updateSpecial(dt); updateFinisher(dt); updateProjs(dt); updateCutin(dt); updateShield(dt); updateHandSigns(dt); updateDuel(dt); updateDim(dt);
 
   switch (S.phase) {
     case 'scan': {
@@ -1749,32 +1899,34 @@ function step(dt) {
   }
 }
 
-function beginAttack() {           // his cut-in clip plays, then the laser wave starts
-  S.turn = 'cutin'; S.turnT = 0; endPrep(); Music.unhush();
+function beginAttack() {           // his cut-in clip plays, then the laser wave starts; the music slams back in here
+  S.turn = 'cutin'; S.turnT = 0; endPrep(); Music.unhush(true); hud.mesh.visible = true;
   startCutin(false);
   bossVoice('attack', 2);
 }
 function startWave() {
   S.turn = 'attack'; S.turnT = 0; S.endT = 0; S.spawnTimer = 1.0;
   S.waveLeft = 4 + S.stage + (bossPhase() - 1) + Math.min(S.loop, 2);
+  if (S.enraged) S.waveLeft = Math.round(S.waveLeft * RAGE_WAVE);
   S.heartDone = false; S.heartAt = Math.floor(S.waveLeft / 2); S.orbTimer = 2.0;
-  callout('HIS TURN!! DODGE!!', '#a9dcff', '#3a8dff', 1.0);
+  if (S.enraged) callout('ENRAGED!! +50% ATTACKS!!', '#ff8f99', '#ff3b4b', 1.4); else callout('HIS TURN!! DODGE!!', '#a9dcff', '#3a8dff', 1.0);
   if (S.hp <= 5) narr(N.hang, 2, 0.7); else narr(N.here, 2, 0.5);
 }
-function startPrep(kind, line, finOpts) {   // the 3-second highlight build-up before a power strike or finisher
-  S.prepKind = kind; S.prepT = 0; S.prepTick = -1; S.prepVoiced = false; S.prepPop = 0; S.prepLine = line; S.prepFin = finOpts || null;
+function startPrep(kind, line, finOpts) {   // the highlight build-up before a power strike or finisher
+  S.prepKind = kind; S.prepT = 0; S.prepTick = -1; S.prepVoiced = false; S.prepPop = 0; S.prepLine = line; S.prepFin = finOpts || null; S.prepOrb = false;
   const isFin = kind === 'fin';
   Music.hush();
   if (isFin) sfx('finisher', 1, stingFinisher); else sfx('special', 1, stingSpecial);
   haptic(null, 0.6, 300);
-  prepPanel.mesh.position.set(S.cx, S.standH + 0.5, P.headL.z - 2.2);   // above eye level, so the boss stays in view
-  prepPanel.mesh.visible = true;
+  showDuel(kind);
 }
 function beginPlayer() {      // your turn: a 3-second build-up, then the power orb (or the finisher once he's down to 20%)
   S.turn = 'player'; S.turnT = 0; S.endT = 0;
   const isFin = boss.hp <= Math.ceil(boss.hpMax * FIN_FLOOR), k = Math.min(2, S.stage - 1);
-  const fo = S.game === 'tutorial' ? { need: 30, lim: 12 } : { need: FIN_N[k] + 10 * S.loop, lim: FIN_T[k] };
-  startPrep(isFin ? 'fin' : 'special', isFin ? `Land ${fo.need} punches in ${fo.lim} seconds!` : 'Punch the orb as hard as you can!', fo);
+  const lim = Math.round(FIN_T * (1 + FIN_RETRY * S.finFailsBoss) * 10) / 10;          // +50% time for each failed attempt
+  const fo = { need: S.game === 'tutorial' ? 20 : FIN_N[k] + 5 * S.loop, lim };
+  const extra = S.finFailsBoss ? '  (+' + Math.round(FIN_RETRY * S.finFailsBoss * 100) + '% time)' : '';
+  startPrep(isFin ? 'fin' : 'special', isFin ? `Fill the ring: ${fo.need} punches in ${lim} seconds!${extra}` : 'Punch the orb as hard as you can!', fo);
 }
 function playStep(dt) {
   S.t += dt; S.narrCool = Math.max(0, S.narrCool - dt);
@@ -1785,6 +1937,7 @@ function playStep(dt) {
     S.lastPh = ph;
   }
   S.speed = Math.min(5.2, 2.8 + 0.35 * (S.stage - 1) + 0.3 * (ph - 1) + 0.4 * S.loop);
+  if (S.enraged) S.speed *= RAGE_SPEED;
   if (S.game === 'tutorial' && S.turn === 'tutorial') S.speed = 2.4;   // lessons are slower
 
   S.turnT += dt;
@@ -1809,7 +1962,7 @@ function playStep(dt) {
         S.nextType = chain ? pick(lv >= 3 ? ['H', 'S', 'S'] : ['H', 'H', 'S']) : pickType();
         const gap = Math.max(2.6, 4.4 - 0.3 * (S.stage - 1) - 0.3 * (ph - 1)) + Math.random() * 1.2 + (LT[L.type].hold ? 2.5 : 0);
         if (chain) { S.chainNext = true; S.spawnTimer = lv >= 3 ? 0.75 : 0.95; }      // seconds between the omni and the beam that follows
-        else S.spawnTimer = (L.len + gap) / S.speed + getUpT(L.type) + (S.waveLeft > 0 ? getDownT(S.nextType) : 0);
+        else S.spawnTimer = (L.len + gap) / S.speed * (S.enraged ? RAGE_GAP : 1) + getUpT(L.type) + (S.waveLeft > 0 ? getDownT(S.nextType) : 0);
       }
     }
     S.orbTimer -= dt;                          // small orbs to punch while you dodge
@@ -1828,6 +1981,7 @@ function playStep(dt) {
     L.z += S.speed * (L.z < LASER_FAST_Z ? LASER_FAST : 1) * dt; L.g.position.z = L.z;
     const a = Math.min(1, Math.max(0, (L.z - SPAWN_Z) / 4));
     for (const m of L.mats) m.opacity = m.userData.base * a;
+    if (!L.done && L.z > -10) tintLaser(L, dt);
     if (!L.sfx && L.z > -1.5) { L.sfx = true; sfx('laser', 0.8); }
     if (!L.hit && S.phase === 'play' && laserHurts(L)) hitLaser(L);
     const half = L.len / 2 + 0.15;
@@ -1876,8 +2030,8 @@ const TUT = [
   { key: 'power', title: 'POWER STRIKE', need: 1, drill: { power: true }, count: k => k === 'power',
     lines: ['On your turn, a power orb appears.', 'Punch it HARD: the meter must pass the MIN line.'],
     tip: 'Throw a full punch from the shoulder.' },
-  { key: 'finisher', title: 'FINISHER', need: 1, drill: { finisher: { need: 20, lim: 10 } }, count: k => k === 'fin',
-    lines: ['At 20% health, an enemy can be finished off.', 'Land punch after punch before time runs out.'],
+  { key: 'finisher', title: 'FINISHER', need: 1, drill: { finisher: { need: 15, lim: 7 } }, count: k => k === 'fin',
+    lines: ['Fill the ring with punches before the timer hits 0.', 'Miss it and the enemy recovers to half health!'],
     tip: 'Fast jabs: left, right, left, right.' },
   { key: 'final', title: 'FINAL DRILL', final: true,
     lines: ['Put it all together against the training unit.', 'Dodge his attacks, then take him down!'] }
@@ -1923,7 +2077,7 @@ function drawTut() {
   tutPanel.tex.needsUpdate = true;
 }
 function startTutorial() {
-  S.stage = 1; S.lastPh = 0; S.combo = 0; clearHazards(); endPrep();
+  S.stage = 1; S.lastPh = 0; S.combo = 0; clearHazards(); endPrep(); S.enraged = false; S.finFailsBoss = 0;
   setupBoss(3, TRAINER); boss.hpMax = boss.hp = TRAINER.hp; boss.dirty = true;
   S.phase = 'play'; S.turn = 'tutorial'; S.turnT = 0;
   startCutin(true);                                 // the trainer's clip (or placeholder art) plays on the exit screen
@@ -1937,7 +2091,7 @@ function tutLesson(i) {
   S.turn = 'tutorial';
   tutPanel.mesh.position.set(S.cx, S.standH + 0.75, P.headL.z - 2.8);   // above eye level, clear of beams and hearts coming at you
   tutPanel.mesh.visible = true; hud.mesh.visible = false; drawTut();     // the lesson card stands in for the HUD
-  if (i > 0) { narr(N.ready, 2); beep(660, 0.12, 'triangle', 0.08); }
+  if (i > 0) { narr(N.ready, 2); beep(660, 0.12, 'triangle', 0.08); Music.unhush(true); }   // music returns with the next lesson
 }
 function tutNext() { if (T.i + 1 < TUT.length) tutLesson(T.i + 1); }
 function tutEvent(kind, type) {
@@ -1986,7 +2140,7 @@ function tutDrill(dt) {
     startPrep('special', 'Punch the orb as hard as you can!'); T.spawnT = 1.5;
   } else if (d.finisher) {
     if (S.prepKind || fin.on || projs.length) return;
-    startPrep('fin', `Land ${d.finisher.need} punches in ${d.finisher.lim} seconds!`, d.finisher); T.spawnT = 1.5;
+    startPrep('fin', `Fill the ring: ${d.finisher.need} punches in ${d.finisher.lim} seconds!`, d.finisher); T.spawnT = 1.5;
   }
 }
 function tutStep(dt) {
